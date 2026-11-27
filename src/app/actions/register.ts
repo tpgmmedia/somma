@@ -1,0 +1,92 @@
+"use server";
+
+import { Prisma } from "@prisma/client";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { db } from "@/lib/db";
+
+export type RegisterState = {
+  status: "idle" | "success" | "error";
+  message?: string;
+  fieldErrors?: Partial<Record<Field, string>>;
+  values?: Partial<Record<Field, string>>;
+};
+
+type Field = "programme" | "fullName" | "email" | "phone" | "country" | "church" | "motivation" | "commit";
+
+const optional = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).optional();
+
+const schema = z.object({
+  programme: z.string().min(1, "Choose a programme."),
+  fullName: z.string().trim().min(2, "Enter your full name.").max(120, "Keep your name under 120 characters."),
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
+  phone: optional(40),
+  country: optional(80),
+  church: optional(160),
+  motivation: optional(1500),
+  commit: z.literal("on", "Please confirm you will take part fully."),
+});
+
+export async function registerForProgramme(_prev: RegisterState, formData: FormData): Promise<RegisterState> {
+  // Bots fill the hidden field; humans never see it.
+  if (formData.get("company")) return { status: "success", message: "Thank you. Your registration has been received." };
+
+  const read = (k: Field) => {
+    const v = formData.get(k);
+    return typeof v === "string" && v.trim() !== "" ? v : undefined;
+  };
+  const raw = {
+    programme: read("programme") ?? "",
+    fullName: read("fullName") ?? "",
+    email: read("email") ?? "",
+    phone: read("phone"),
+    country: read("country"),
+    church: read("church"),
+    motivation: read("motivation"),
+    commit: read("commit"),
+  };
+  const values = Object.fromEntries(Object.entries(raw).filter(([k, v]) => k !== "commit" && typeof v === "string")) as RegisterState["values"];
+
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) {
+    const fieldErrors: RegisterState["fieldErrors"] = {};
+    for (const issue of parsed.error.issues) {
+      const key = String(issue.path[0]) as Field;
+      fieldErrors[key] ??= issue.message;
+    }
+    return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values };
+  }
+  const data = parsed.data;
+
+  const programme = await db.programme.findUnique({ where: { slug: data.programme } });
+  if (!programme) return { status: "error", message: "That programme is no longer available. Please choose another.", values };
+  if (!programme.registrationOpen) {
+    return { status: "error", message: `Registration for ${programme.name} is closed. ${programme.registrationNote}.`, values };
+  }
+
+  try {
+    await db.registration.create({
+      data: {
+        programmeId: programme.id,
+        fullName: data.fullName,
+        email: data.email,
+        phone: data.phone,
+        country: data.country,
+        church: data.church,
+        motivation: data.motivation,
+      },
+    });
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+      return { status: "error", message: `${data.email} is already registered for ${programme.name}.`, values };
+    }
+    console.error("[register] failed", err);
+    return { status: "error", message: "We could not save your registration just now. Please try again in a moment.", values };
+  }
+
+  revalidatePath("/admin", "layout");
+  return {
+    status: "success",
+    message: `You are registered for ${programme.name}. The SOMMA team will contact you at ${data.email} with the next steps.`,
+  };
+}

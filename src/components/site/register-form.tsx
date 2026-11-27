@@ -1,0 +1,128 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState, useEffect, useRef } from "react";
+import { registerForProgramme, type RegisterState } from "@/app/actions/register";
+
+type Option = { slug: string; name: string; duration: string; format: string };
+
+const initial: RegisterState = { status: "idle" };
+
+export function RegisterForm({ programmes, selected }: { programmes: Option[]; selected?: string }) {
+  const [state, action, pending] = useActionState(registerForProgramme, initial);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const v = state.values ?? {};
+  const err = state.fieldErrors ?? {};
+  const defaultProgramme = v.programme ?? (programmes.some((p) => p.slug === selected) ? selected : programmes.length === 1 ? programmes[0].slug : "");
+
+  useEffect(() => {
+    if (state.status !== "idle") alertRef.current?.focus();
+  }, [state]);
+
+  if (state.status === "success") {
+    return (
+      <div className="success" ref={alertRef} tabIndex={-1} role="status">
+        <span className="ico" style={{ fontSize: 40, color: "var(--accent)" }} aria-hidden="true">check</span>
+        <h2>Registration received</h2>
+        <p>{state.message}</p>
+        <Link className="btn btn-ghost" href="/">Back to home</Link>
+      </div>
+    );
+  }
+
+  const field = (name: keyof NonNullable<RegisterState["fieldErrors"]>) => ({
+    "data-invalid": err[name] ? true : undefined,
+  });
+
+  return (
+    <form className="form" action={action} noValidate>
+      {state.status === "error" && state.message && (
+        <div className="form-alert" ref={alertRef} tabIndex={-1} role="alert">
+          {state.message}
+        </div>
+      )}
+
+      <div className="field" {...field("programme")}>
+        <label htmlFor="programme">Programme</label>
+        <select className="select" id="programme" name="programme" defaultValue={defaultProgramme} required aria-describedby={err.programme ? "programme-error" : undefined}>
+          <option value="" disabled>
+            Choose a programme
+          </option>
+          {programmes.map((p) => (
+            <option key={p.slug} value={p.slug}>
+              {p.name} ({p.duration}, {p.format.toLowerCase()})
+            </option>
+          ))}
+        </select>
+        {err.programme && <span className="field-error" id="programme-error">{err.programme}</span>}
+      </div>
+
+      <div className="form-row">
+        <div className="field" {...field("fullName")}>
+          <label htmlFor="fullName">Full name</label>
+          <input className="input" id="fullName" name="fullName" autoComplete="name" defaultValue={v.fullName} required aria-describedby={err.fullName ? "fullName-error" : undefined} />
+          {err.fullName && <span className="field-error" id="fullName-error">{err.fullName}</span>}
+        </div>
+        <div className="field" {...field("email")}>
+          <label htmlFor="email">Email</label>
+          <input className="input" id="email" name="email" type="email" autoComplete="email" inputMode="email" defaultValue={v.email} required aria-describedby={err.email ? "email-error" : undefined} />
+          {err.email && <span className="field-error" id="email-error">{err.email}</span>}
+        </div>
+      </div>
+
+      <div className="form-row">
+        <div className="field" {...field("phone")}>
+          <label htmlFor="phone">
+            Phone or WhatsApp <span className="opt">(optional)</span>
+          </label>
+          <input className="input" id="phone" name="phone" type="tel" autoComplete="tel" defaultValue={v.phone} />
+          {err.phone && <span className="field-error">{err.phone}</span>}
+        </div>
+        <div className="field" {...field("country")}>
+          <label htmlFor="country">
+            Country <span className="opt">(optional)</span>
+          </label>
+          <input className="input" id="country" name="country" autoComplete="country-name" defaultValue={v.country} />
+          {err.country && <span className="field-error">{err.country}</span>}
+        </div>
+      </div>
+
+      <div className="field" {...field("church")}>
+        <label htmlFor="church">
+          Church or ministry <span className="opt">(optional)</span>
+        </label>
+        <input className="input" id="church" name="church" defaultValue={v.church} />
+        {err.church && <span className="field-error">{err.church}</span>}
+      </div>
+
+      <div className="field" {...field("motivation")}>
+        <label htmlFor="motivation">
+          Why do you want to join? <span className="opt">(optional)</span>
+        </label>
+        <textarea className="textarea" id="motivation" name="motivation" defaultValue={v.motivation} />
+        {err.motivation && <span className="field-error">{err.motivation}</span>}
+      </div>
+
+      <div className="field" {...field("commit")}>
+        <label className="check" htmlFor="commit" style={{ textTransform: "none", letterSpacing: 0, font: "inherit" }}>
+          <input type="checkbox" id="commit" name="commit" required aria-describedby={err.commit ? "commit-error" : undefined} />
+          <span>I will take part in every phase of the school: attending classes, taking tests, the practical project and group work.</span>
+        </label>
+        {err.commit && <span className="field-error" id="commit-error">{err.commit}</span>}
+      </div>
+
+      <div className="hp" aria-hidden="true">
+        <label htmlFor="company">Company</label>
+        <input id="company" name="company" tabIndex={-1} autoComplete="off" />
+      </div>
+
+      <div>
+        <button className="btn btn-primary btn-lg" type="submit" disabled={pending} data-magnetic>
+          {pending ? "Sending…" : "Register"}
+          {!pending && <span className="ico" aria-hidden="true">arrow_forward</span>}
+        </button>
+        <p className="help" style={{ marginTop: 14 }}>We only use your details to contact you about SOMMA programmes.</p>
+      </div>
+    </form>
+  );
+}

@@ -1,0 +1,96 @@
+import { Fragment } from "react";
+import Link from "next/link";
+import type { ProgrammeView } from "@/lib/content";
+import { TopoCanvas } from "@/components/site/topo-canvas";
+
+const SMALL_WORDS = new Set(["of", "the", "and", "for"]);
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((w) => !SMALL_WORDS.has(w.toLowerCase()))
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+
+export function StatusPill({ p, large = false }: { p: ProgrammeView; large?: boolean }) {
+  return (
+    <span className={`status${p.registrationOpen ? "" : " closed"}`} style={large ? undefined : { height: 32 }}>
+      <span className="dot" />
+      {p.registrationOpen ? "Registration open" : p.registrationNote}
+    </span>
+  );
+}
+
+export function ProgrammeCard({ p, seed }: { p: ProgrammeView; seed: number }) {
+  return (
+    <article className="program">
+      <div className="program-art">
+        <TopoCanvas variant="amber" seed={seed} />
+        <div className="big" aria-hidden="true">{initials(p.name)}</div>
+      </div>
+      <div className="program-body">
+        <div className="program-top">
+          <StatusPill p={p} />
+        </div>
+        <h3>{p.name}</h3>
+        <p>
+          <strong style={{ color: "var(--fg)", fontWeight: 500 }}>{p.tagline}</strong> {p.summary}
+        </p>
+        <ul className="chips">
+          <li>{p.duration}</li>
+          <li>{p.schedule}</li>
+          <li>{p.format}</li>
+        </ul>
+        <span className="program-link">
+          Learn more <span className="ico" aria-hidden="true">arrow_forward</span>
+        </span>
+      </div>
+      <Link className="cover" href={`/programmes/${p.slug}`} aria-label={`${p.name}: learn more`} />
+    </article>
+  );
+}
+
+type CtaAction = { href: string; label: string; primary?: boolean };
+
+export function CtaBand({ title, body, actions }: { title: string; body: string; actions: CtaAction[] }) {
+  return (
+    <section className="cta">
+      <div className="wrap">
+        <div className="cta-box" data-cta>
+          <div className="bg-word" aria-hidden="true">SOMMA</div>
+          <h2>{title}</h2>
+          <p>{body}</p>
+          <div className="cta-actions">
+            {actions.map((a) => (
+              <Link key={a.href + a.label} className={`btn btn-lg ${a.primary ? "btn-dark" : "btn-outline-dark"}`} href={a.href} data-magnetic={a.primary ? "" : undefined}>
+                {a.label}
+                {a.primary && <span className="ico" aria-hidden="true">arrow_forward</span>}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function Marquee({ words }: { words: string[] }) {
+  const row = (
+    <span>
+      {words.map((w, i) => (
+        <Fragment key={w}>
+          {i % 2 ? <i className="o">{w}</i> : w}
+          <em>✦</em>
+        </Fragment>
+      ))}
+    </span>
+  );
+  return (
+    <div className="marquee" data-marquee aria-hidden="true">
+      <div className="marquee-track">
+        {row}
+        {row}
+      </div>
+    </div>
+  );
+}

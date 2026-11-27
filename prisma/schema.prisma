@@ -1,0 +1,51 @@
+// SOMMA data model, hosted on Neon (Postgres).
+// DATABASE_URL: Neon pooled connection string (used by the app).
+// DIRECT_URL:   Neon direct connection string (used by `prisma db push` / migrations).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Programme {
+  id               String         @id @default(cuid())
+  slug             String         @unique
+  name             String
+  tagline          String
+  summary          String
+  format           String // e.g. "Online"
+  duration         String // e.g. "Two months"
+  schedule         String // e.g. "March to April"
+  registrationOpen Boolean        @default(false)
+  registrationNote String // shown when registration is closed
+  sortOrder        Int            @default(0)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  registrations    Registration[]
+}
+
+model Registration {
+  id          String    @id @default(cuid())
+  programme   Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  programmeId String
+  fullName    String
+  email       String
+  phone       String?
+  country     String?
+  church      String?
+  motivation  String?   @db.Text
+  // PENDING | ACCEPTED | WAITLISTED | DECLINED
+  status      String    @default("PENDING")
+  adminNote   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([programmeId, email])
+  @@index([programmeId, status])
+  @@index([createdAt])
+}
