@@ -14,7 +14,7 @@ Public website and admin for the **Special Ops Ministry and Missions Academy**.
 | Styling | Tailwind CSS 4 + a hand-built design system (`src/app/site.css`) |
 | Motion | GSAP 3.13 (ScrollTrigger, SplitText), Lenis smooth scroll, canvas topographic maps |
 | Database | Neon (Postgres) via Prisma 6 |
-| Admin sign-in | Clerk 7 |
+| Admin sign-in | Built in: scrypt passwords, database sessions (no third party) |
 | Validation | Zod 4 |
 
 ## Run it locally
@@ -44,11 +44,15 @@ docker run -d --name somma-pg-dev -e POSTGRES_USER=somma -e POSTGRES_PASSWORD=so
 # DATABASE_URL and DIRECT_URL = postgresql://somma:somma_local_dev@localhost:55432/somma
 ```
 
-### Admin sign-in: Clerk
+### Admin sign-in (built in)
 
-- **Development:** leave the Clerk keys empty. Clerk runs in keyless mode and creates a temporary app; a "Claim application" prompt lets you attach it to your Clerk account.
-- **Production:** create an app at [dashboard.clerk.com](https://dashboard.clerk.com), then set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
-- **Who can open `/admin`:** set `ADMIN_EMAILS` to a comma-separated list of staff emails. While it is empty in development, any signed-in user gets in (a yellow banner says so). In production an empty list lets nobody in.
+Staff accounts live in the `AdminUser` table in Neon. Nothing to sign up for.
+
+1. Create the first admin from this folder: `npm run admin:create`. It asks for a name, email and password (typed hidden; only a scrypt hash is stored). Run it again with the same email to reset a forgotten password.
+2. Sign in at `/admin/login`.
+3. Add more admins, remove them, or change your password under **Admin > Team**.
+
+Sessions last 14 days and are stored hashed in `AdminSession`; signing out or changing your password ends them. Five wrong passwords lock an account for 15 minutes.
 
 ### Payments: Flutterwave
 
@@ -65,7 +69,7 @@ Event flyers upload to the Neon storage bucket `public-bucket` using the `AWS_*`
 ## Deploy (Vercel)
 
 1. Push this folder to a Git repository and import it in Vercel.
-2. Add the environment variables from `.env.local` / `.env.example`: the Neon database URLs (`DATABASE_URL_POOLER` and the unpooled one, or `DATABASE_URL` and `DIRECT_URL`), the Neon storage `AWS_*` values, Clerk production keys, `ADMIN_EMAILS`, `FLW_SECRET_KEY`, `FLW_SECRET_HASH` and `NEXT_PUBLIC_SITE_URL`.
+2. Add the environment variables from `.env.local` / `.env.example`: the Neon database URLs (`DATABASE_URL_POOLER` and the unpooled one, or `DATABASE_URL` and `DIRECT_URL`), the Neon storage `AWS_*` values, `FLW_SECRET_KEY`, `FLW_SECRET_HASH` and `NEXT_PUBLIC_SITE_URL`.
 3. Vercel runs `npm run build`, which also generates the Prisma client.
 4. Run `npm run setup` once against the production database (locally, with the production `DIRECT_URL` and `DATABASE_URL` in your shell).
 
@@ -84,8 +88,9 @@ src/
   lib/
     content.ts         all copy from the website brief
     motion/topo.ts     the animated topographic map
-    admin.ts           who may use the admin
-  proxy.ts             Clerk, only on /admin and sign-in routes
+    auth.ts            built-in admin login (passwords, sessions)
+    admin.ts           admin access checks
+  proxy.ts             sends signed-out visitors of /admin to /admin/login
 prisma/
   schema.prisma        Programme and Registration tables
   seed.ts              adds the two programmes

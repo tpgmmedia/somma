@@ -12,10 +12,10 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "setup": "prisma db push && tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "admin:create": "tsx scripts/create-admin.ts"
   },
   "dependencies": {
-    "@clerk/nextjs": "7.9.20",
     "@gsap/react": "2.1.2",
     "@prisma/client": "6.19.3",
     "gsap": "3.13.0",

@@ -124,3 +124,29 @@ model EventRegistration {
   @@unique([eventId, email])
   @@index([eventId, paymentStatus])
 }
+
+// Built-in admin login (no third-party auth).
+model AdminUser {
+  id           String         @id @default(cuid())
+  email        String         @unique
+  name         String         @default("")
+  passwordHash String // scrypt$N$r$p$salt$key
+  failedLogins Int            @default(0)
+  lockedUntil  DateTime?
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique // sha256 of the cookie token; the token itself is never stored
+  user      AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}

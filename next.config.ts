@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Event flyers are uploaded through a server action (images up to 8 MB).
   experimental: { serverActions: { bodySizeLimit: "10mb" } },
+  async redirects() {
+    return [
+      { source: "/sign-in/:path*", destination: "/admin/login", permanent: true },
+      { source: "/sign-up/:path*", destination: "/admin/login", permanent: true },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
