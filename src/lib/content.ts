@@ -142,8 +142,8 @@ export const APOLOGETICS = {
   // From the School of Apologetics 2027 flyer.
   facilitators: [
     { name: "Ayomide Apollos", role: "Host", note: "Defence & Confirmation Conference", photo: "/brand/ayomide-apollos.jpg" },
-    { name: "Livingstone Oluwalola", role: "Convener", note: "", photo: "/brand/livingstone-oluwalola.jpg" },
-    { name: "Oluwaseun Olalekan", role: "Southwest Coordinator", note: "GCM, Nigeria", photo: "" },
+    { name: "Livingstone Oluwalola", role: "Provost, SOMMA", note: "", photo: "/brand/livingstone-oluwalola.jpg" },
+    { name: "Oluwaseun Olalekan", role: "GCM Nigeria", note: "", photo: "" },
   ],
 };
 
