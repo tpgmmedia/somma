@@ -47,7 +47,7 @@ model Registration {
   paymentStatus    String    @default("NOT_REQUIRED")
   amountKobo       Int       @default(0)
   currency         String    @default("NGN")
-  paymentReference String? // Flutterwave tx_ref (unique by construction: registration id + timestamp)
+  paymentReference String?   @unique // Flutterwave tx_ref
   paymentTransactionId String? // Flutterwave transaction id
   paymentChannel   String?
   paidAt           DateTime?
@@ -58,7 +58,6 @@ model Registration {
   @@unique([programmeId, email])
   @@index([programmeId, status])
   @@index([paymentStatus])
-  @@index([paymentReference])
   @@index([createdAt])
 }
 
@@ -115,7 +114,7 @@ model EventRegistration {
   paymentStatus        String    @default("NOT_REQUIRED")
   amountKobo           Int       @default(0)
   currency             String    @default("NGN")
-  paymentReference     String?
+  paymentReference     String?   @unique
   paymentTransactionId String?
   paymentChannel       String?
   paidAt               DateTime?
@@ -123,6 +122,5 @@ model EventRegistration {
   updatedAt            DateTime  @updatedAt
 
   @@unique([eventId, email])
-  @@index([paymentReference])
   @@index([eventId, paymentStatus])
 }
