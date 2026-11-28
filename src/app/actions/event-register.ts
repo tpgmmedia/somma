@@ -24,8 +24,8 @@ const schema = z.object({
   eventId: z.string().min(1),
   fullName: z.string().trim().min(2, "Enter your full name.").max(120, "Keep your name under 120 characters."),
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
-  phone: z.string().trim().max(40, "Keep this under 40 characters.").optional(),
-  church: z.string().trim().max(160, "Keep this under 160 characters.").optional(),
+  phone: z.string().trim().min(7, "Enter your phone or WhatsApp number.").max(40, "Keep this under 40 characters.").regex(/^\+?[0-9 ()-]{7,40}$/, "Use digits only, with an optional + for the country code."),
+  church: z.string().trim().min(2, "Enter your church or ministry.").max(160, "Keep this under 160 characters."),
 });
 
 export async function registerForEvent(_prev: EventRegisterState, formData: FormData): Promise<EventRegisterState> {
@@ -35,7 +35,7 @@ export async function registerForEvent(_prev: EventRegisterState, formData: Form
     const v = formData.get(k);
     return typeof v === "string" && v.trim() !== "" ? v : undefined;
   };
-  const raw = { eventId: read("eventId") ?? "", fullName: read("fullName") ?? "", email: read("email") ?? "", phone: read("phone"), church: read("church") };
+  const raw = { eventId: read("eventId") ?? "", fullName: read("fullName") ?? "", email: read("email") ?? "", phone: read("phone") ?? "", church: read("church") ?? "" };
   const values = { fullName: raw.fullName, email: raw.email, phone: raw.phone, church: raw.church };
 
   const parsed = schema.safeParse(raw);

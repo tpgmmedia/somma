@@ -65,14 +65,14 @@ export function EventRegisterForm({ eventId, feeText, paymentsEnabled }: { event
       </div>
       <div className="form-row">
         <div className="field" {...inv("phone")}>
-          <label htmlFor="e-phone">Phone or WhatsApp <span className="opt">(optional)</span></label>
-          <input className="input" id="e-phone" name="phone" type="tel" autoComplete="tel" defaultValue={v.phone} />
-          {err.phone && <span className="field-error">{err.phone}</span>}
+          <label htmlFor="e-phone">Phone or WhatsApp</label>
+          <input className="input" id="e-phone" name="phone" type="tel" autoComplete="tel" defaultValue={v.phone} required aria-describedby={err.phone ? "e-phone-error" : undefined} />
+          {err.phone && <span className="field-error" id="e-phone-error">{err.phone}</span>}
         </div>
         <div className="field" {...inv("church")}>
-          <label htmlFor="e-church">Church or ministry <span className="opt">(optional)</span></label>
-          <input className="input" id="e-church" name="church" defaultValue={v.church} />
-          {err.church && <span className="field-error">{err.church}</span>}
+          <label htmlFor="e-church">Church or ministry</label>
+          <input className="input" id="e-church" name="church" defaultValue={v.church} required aria-describedby={err.church ? "e-church-error" : undefined} />
+          {err.church && <span className="field-error" id="e-church-error">{err.church}</span>}
         </div>
       </div>
       <div className="hp" aria-hidden="true">

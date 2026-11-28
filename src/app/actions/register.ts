@@ -19,16 +19,16 @@ export type RegisterState = {
 
 type Field = "programme" | "fullName" | "email" | "phone" | "country" | "church" | "motivation" | "commit";
 
-const optional = (max: number) => z.string().trim().max(max, `Keep this under ${max} characters.`).optional();
+const required = (msg: string, max: number) => z.string().trim().min(2, msg).max(max, `Keep this under ${max} characters.`);
 
 const schema = z.object({
   programme: z.string().min(1, "Choose a programme."),
   fullName: z.string().trim().min(2, "Enter your full name.").max(120, "Keep your name under 120 characters."),
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
-  phone: optional(40),
-  country: optional(80),
-  church: optional(160),
-  motivation: optional(1500),
+  phone: z.string().trim().min(7, "Enter your phone or WhatsApp number.").max(40, "Keep this under 40 characters.").regex(/^\+?[0-9 ()-]{7,40}$/, "Use digits only, with an optional + for the country code."),
+  country: required("Enter your country.", 80),
+  church: required("Enter your church or ministry.", 160),
+  motivation: z.string().trim().min(10, "Tell us in a sentence or two why you want to join.").max(1500, "Keep this under 1,500 characters."),
   commit: z.literal("on", "Please confirm you will take part fully."),
 });
 
@@ -44,10 +44,10 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
     programme: read("programme") ?? "",
     fullName: read("fullName") ?? "",
     email: read("email") ?? "",
-    phone: read("phone"),
-    country: read("country"),
-    church: read("church"),
-    motivation: read("motivation"),
+    phone: read("phone") ?? "",
+    country: read("country") ?? "",
+    church: read("church") ?? "",
+    motivation: read("motivation") ?? "",
     commit: read("commit"),
   };
   const values = Object.fromEntries(Object.entries(raw).filter(([k, v]) => k !== "commit" && typeof v === "string")) as RegisterState["values"];

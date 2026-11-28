@@ -108,27 +108,27 @@ export function RegisterForm({ programmes, selected, paymentsEnabled }: { progra
 
       <div className="form-row">
         <div className="field" {...field("phone")}>
-          <label htmlFor="phone">Phone or WhatsApp <span className="opt">(optional)</span></label>
-          <input className="input" id="phone" name="phone" type="tel" autoComplete="tel" defaultValue={v.phone} />
-          {err.phone && <span className="field-error">{err.phone}</span>}
+          <label htmlFor="phone">Phone or WhatsApp</label>
+          <input className="input" id="phone" name="phone" type="tel" autoComplete="tel" defaultValue={v.phone} required aria-describedby={err.phone ? "phone-error" : undefined} />
+          {err.phone && <span className="field-error" id="phone-error">{err.phone}</span>}
         </div>
         <div className="field" {...field("country")}>
-          <label htmlFor="country">Country <span className="opt">(optional)</span></label>
-          <input className="input" id="country" name="country" autoComplete="country-name" defaultValue={v.country} />
-          {err.country && <span className="field-error">{err.country}</span>}
+          <label htmlFor="country">Country</label>
+          <input className="input" id="country" name="country" autoComplete="country-name" defaultValue={v.country} required aria-describedby={err.country ? "country-error" : undefined} />
+          {err.country && <span className="field-error" id="country-error">{err.country}</span>}
         </div>
       </div>
 
       <div className="field" {...field("church")}>
-        <label htmlFor="church">Church or ministry <span className="opt">(optional)</span></label>
-        <input className="input" id="church" name="church" defaultValue={v.church} />
-        {err.church && <span className="field-error">{err.church}</span>}
+        <label htmlFor="church">Church or ministry</label>
+        <input className="input" id="church" name="church" defaultValue={v.church} required aria-describedby={err.church ? "church-error" : undefined} />
+        {err.church && <span className="field-error" id="church-error">{err.church}</span>}
       </div>
 
       <div className="field" {...field("motivation")}>
-        <label htmlFor="motivation">Why do you want to join? <span className="opt">(optional)</span></label>
-        <textarea className="textarea" id="motivation" name="motivation" defaultValue={v.motivation} />
-        {err.motivation && <span className="field-error">{err.motivation}</span>}
+        <label htmlFor="motivation">Why do you want to join?</label>
+        <textarea className="textarea" id="motivation" name="motivation" defaultValue={v.motivation} required minLength={10} aria-describedby={err.motivation ? "motivation-error" : undefined} />
+        {err.motivation && <span className="field-error" id="motivation-error">{err.motivation}</span>}
       </div>
 
       <div className="field" {...field("commit")}>
