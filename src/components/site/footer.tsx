@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { SITE } from "@/lib/content";
 
-export function Footer() {
+export function Footer({ programmes }: { programmes: { slug: string; name: string }[] }) {
   return (
     <footer className="footer">
       <div className="wrap">
@@ -16,9 +16,9 @@ export function Footer() {
             <h4>Programmes</h4>
             <ul>
               <li><Link href="/programmes">All programmes</Link></li>
-              <li><Link href="/programmes/basic-ministry-school">Basic Ministry School</Link></li>
-              <li><Link href="/programmes/school-of-apologetics">School of Apologetics</Link></li>
-              <li><Link href="/programmes/young-ministers-training-school">Young Ministers Training School</Link></li>
+              {programmes.map((p) => (
+                <li key={p.slug}><Link href={`/programmes/${p.slug}`}>{p.name}</Link></li>
+              ))}
               <li><Link href="/register">Register</Link></li>
             </ul>
           </div>

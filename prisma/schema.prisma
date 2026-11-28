@@ -27,6 +27,9 @@ model Programme {
   currency         String         @default("NGN")
   sortOrder        Int            @default(0)
   formFields       Json           @default("[]") // extra registration questions (src/lib/form-fields.ts)
+  description      String         @default("") @db.Text // page text for programmes created in the admin
+  coverImage       String? // storage key or URL (programmes created in the admin)
+  published        Boolean        @default(true) // shown on the public site
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   registrations    Registration[]

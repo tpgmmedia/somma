@@ -33,7 +33,14 @@ export type ProgrammeView = {
   currency: string;
   sortOrder: number;
   formFields?: FormField[]; // extra registration questions set in /admin/programmes
+  description?: string; // page text, for programmes created in the admin
+  coverImage?: string | null;
+  published?: boolean; // false = hidden from the public site
 };
+
+/** Programmes with their own hand-built page; any other programme uses the shared page at /programmes/[slug]. */
+export const BUILT_IN_PROGRAMMES = ["basic-ministry-school", "school-of-apologetics", "young-ministers-training-school"] as const;
+export const isBuiltInProgramme = (slug: string) => (BUILT_IN_PROGRAMMES as readonly string[]).includes(slug);
 
 export type FaqItem = { q: string; a: string; link?: { href: string; label: string } };
 

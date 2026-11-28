@@ -15,14 +15,13 @@ const LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-// Full-screen menu on smaller screens.
-const MENU = [
+// Full-screen menu on smaller screens; programmes come from the database.
+type MenuItem = { href: string; label: string; sub?: boolean };
+const menuFor = (programmes: { slug: string; name: string }[]): MenuItem[] => [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/programmes", label: "Programmes" },
-  { href: "/programmes/basic-ministry-school", label: "Basic Ministry School", sub: true },
-  { href: "/programmes/school-of-apologetics", label: "School of Apologetics", sub: true },
-  { href: "/programmes/young-ministers-training-school", label: "Young Ministers Training School", sub: true },
+  ...programmes.map((p) => ({ href: `/programmes/${p.slug}`, label: p.name, sub: true })),
   { href: "/events", label: "Events" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
@@ -31,8 +30,9 @@ const MENU = [
 
 const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
-export function Nav() {
+export function Nav({ programmes }: { programmes: { slug: string; name: string }[] }) {
   const pathname = usePathname();
+  const MENU = menuFor(programmes);
   const [open, setOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);

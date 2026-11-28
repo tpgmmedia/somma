@@ -347,6 +347,9 @@ button { font: inherit; color: inherit; }
 .focus-row:hover .ico { color: var(--accent); transform: rotate(-45deg); }
 
 /* subjects cloud */
+/* programmes created in the admin: flyer beside the text */
+.programme-cover { width: 100%; max-width: 440px; height: auto; border-radius: 18px; border: 1px solid var(--line); }
+
 /* YMTS: "ministers who are..." */
 .marks { list-style: none; padding: 0; margin: 48px 0 0; border-top: 1px solid var(--line); }
 .marks li { display: grid; grid-template-columns: 120px minmax(0, 1.25fr) minmax(0, 1fr); align-items: baseline; gap: 24px; padding-block: clamp(14px, 2vw, 26px); border-bottom: 1px solid var(--line); overflow: hidden; }

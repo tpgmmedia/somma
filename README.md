@@ -75,6 +75,10 @@ What gets sent:
 - **Bulk email** (Admin > Emails): choose a group (a programme's paid or registered people, or an event's attendees), write, send yourself a test, review, send. Everyone gets their own copy. If InboxMail refuses part-way (plan quota or rate limit), the send stops and **Send to the rest** finishes it later without repeating anyone.
 - Every attempt is listed in the sending log. InboxMail's free plan allows 300 emails a month.
 
+### Programmes
+
+**Admin > Programmes > New programme** creates a programme with its own page at `/programmes/<web-address>` (shared design in `src/app/(site)/programmes/[slug]/page.tsx`), listed automatically on the home and Programmes pages, the menu, the footer, the sitemap and the registration form. **Show on website** hides a programme everywhere (its page returns 404 and registration is refused) without touching registrations. A programme nobody has registered for can be deleted. The three original programmes keep their hand-built pages (`BUILT_IN_PROGRAMMES` in `src/lib/content.ts`), so the page text and image fields only apply to new ones.
+
 ### Extra form questions
 
 Add questions without code: **Admin > Programmes** (each programme's registration form), **Admin > Events > an event** (its registration form) and **Admin > Messages > Contact form questions**. Types: short answer, paragraph, email, phone, number, date, link, dropdown, multiple choice, checkboxes and tick-to-agree; each can be required. The site checks answers on the server, shows them under each registration, attendee or message, and adds a column per question to the CSV exports. Answers are stored with the question's wording at the time, so editing or removing a question later keeps old answers readable (`src/lib/form-fields.ts`).

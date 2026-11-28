@@ -5,6 +5,7 @@ import { TopoCanvas } from "@/components/site/topo-canvas";
 import { BMC } from "@/lib/content";
 import { formatMoney } from "@/lib/money";
 import { getProgramme } from "@/lib/programmes";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
 
 export default async function BasicMinistrySchoolPage() {
   const p = await getProgramme("basic-ministry-school");
+  if (p.published === false) notFound(); // hidden in the admin
 
   return (
     <>

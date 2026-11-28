@@ -6,6 +6,7 @@ import { TopoCanvas } from "@/components/site/topo-canvas";
 import { YMTS } from "@/lib/content";
 import { getYmtsEvents } from "@/lib/events";
 import { getProgramme } from "@/lib/programmes";
+import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 
 export default async function YoungMinistersTrainingSchoolPage() {
   const [p, editions] = await Promise.all([getProgramme(YMTS.slug), getYmtsEvents()]);
+  if (p.published === false) notFound(); // hidden in the admin
   const registerHref = `/register?programme=${p.slug}`;
 
   return (

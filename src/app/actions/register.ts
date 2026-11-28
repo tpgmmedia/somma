@@ -71,7 +71,7 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
   if (!(await allowIp(LIMITS.register))) return { status: "error", message: TOO_MANY, values, answers: extra.raw };
 
   const programme = await db.programme.findUnique({ where: { slug: data.programme } });
-  if (!programme) return { status: "error", message: "That programme is no longer available. Please choose another.", values, answers: extra.raw };
+  if (!programme || !programme.published) return { status: "error", message: "That programme is no longer available. Please choose another.", values, answers: extra.raw };
   if (!programme.registrationOpen) {
     return { status: "error", message: `Registration for ${programme.name} is closed. ${programme.registrationNote}.`, values, answers: extra.raw };
   }
