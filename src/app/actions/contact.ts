@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { CONTACT_SUBJECTS } from "@/lib/content";
 import { db } from "@/lib/db";
+import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
 
 type Field = "name" | "email" | "phone" | "subject" | "message";
 
@@ -39,6 +40,7 @@ export async function sendContactMessage(_prev: ContactState, formData: FormData
     return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values };
   }
 
+  if (!(await allowIp(LIMITS.contact))) return { status: "error", message: TOO_MANY, values };
   try {
     await db.contactMessage.create({ data: parsed.data });
   } catch (err) {

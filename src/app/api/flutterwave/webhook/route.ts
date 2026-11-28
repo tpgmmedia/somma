@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache";
-import { applyTransaction, verifyTransaction, verifyWebhookHash } from "@/lib/flutterwave";
+import { applyTransaction, parseReference, verifyTransaction, verifyWebhookHash } from "@/lib/flutterwave";
 
 export const dynamic = "force-dynamic";
 
@@ -15,7 +15,8 @@ export async function POST(req: Request) {
     const event = (await req.json()) as { event?: string; data?: { id?: number; status?: string } };
     if (event.event === "charge.completed" && event.data?.id) {
       // Never trust the webhook body alone: re-check the transaction with Flutterwave.
-      await applyTransaction(await verifyTransaction(event.data.id));
+      const tx = await verifyTransaction(event.data.id);
+      if (parseReference(tx.tx_ref)) await applyTransaction(tx);
       revalidatePath("/admin", "layout");
     }
   } catch (err) {

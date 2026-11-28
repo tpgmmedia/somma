@@ -58,15 +58,26 @@ export async function verifyWebhookHash(received: string | null) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-const kindOf = (ref: string): PaymentKind => (ref.startsWith("somma_e_") ? "event" : "programme");
+/**
+ * References look like somma_p_<registrationId>_<time> or somma_e_<…>. Every
+ * attempt gets a new reference, but they all point at the same registration,
+ * so an older checkout (another tab, a resubmitted form) is still credited.
+ */
+const REF = /^somma_([pe])_([a-z0-9]{20,40})_([a-z0-9]{1,12})$/;
+export const parseReference = (ref: string) => {
+  const m = REF.exec(ref);
+  return m ? { kind: (m[1] === "e" ? "event" : "programme") as PaymentKind, id: m[2] } : null;
+};
 
 /** Find whatever a payment reference belongs to, with what the result page needs. */
 export async function findByReference(ref: string) {
-  if (kindOf(ref) === "event") {
-    const r = await db.eventRegistration.findFirst({ where: { paymentReference: ref }, include: { event: true } });
+  const parsed = parseReference(ref);
+  if (!parsed) return null;
+  if (parsed.kind === "event") {
+    const r = await db.eventRegistration.findUnique({ where: { id: parsed.id }, include: { event: true } });
     return r ? { kind: "event" as const, reg: r, title: r.event.title, href: `/events/${r.event.slug}` } : null;
   }
-  const r = await db.registration.findFirst({ where: { paymentReference: ref }, include: { programme: true } });
+  const r = await db.registration.findUnique({ where: { id: parsed.id }, include: { programme: true } });
   return r ? { kind: "programme" as const, reg: r, title: r.programme.name, href: `/programmes/${r.programme.slug}` } : null;
 }
 
@@ -75,7 +86,13 @@ export async function applyTransaction(tx: FlwTransaction) {
   const found = await findByReference(tx.tx_ref);
   if (!found || found.reg.paymentStatus === "PAID") return found;
   const { reg } = found;
-  const covers = tx.status === "successful" && tx.currency === reg.currency && Math.round(tx.amount * 100) >= reg.amountKobo;
+  const covers =
+    tx.status === "successful" &&
+    tx.currency === reg.currency &&
+    Math.round(tx.amount * 100) >= reg.amountKobo &&
+    reg.amountKobo > 0 &&
+    reg.status !== "CANCELLED" &&
+    reg.status !== "DECLINED";
   if (!covers) return found;
   const data = {
     paymentStatus: "PAID",
@@ -83,14 +100,17 @@ export async function applyTransaction(tx: FlwTransaction) {
     paymentChannel: tx.payment_type ?? null,
     paymentTransactionId: String(tx.id),
   };
-  if (found.kind === "event") await db.eventRegistration.update({ where: { id: reg.id }, data });
-  else await db.registration.update({ where: { id: reg.id }, data });
+  // Conditional update: two concurrent confirmations cannot both apply.
+  if (found.kind === "event") await db.eventRegistration.updateMany({ where: { id: reg.id, paymentStatus: { not: "PAID" } }, data: { ...data, paymentReference: tx.tx_ref } });
+  else await db.registration.updateMany({ where: { id: reg.id, paymentStatus: { not: "PAID" } }, data: { ...data, paymentReference: tx.tx_ref } });
   return findByReference(tx.tx_ref);
 }
 
 /** The site's public origin, for Flutterwave's return link. */
 export async function siteOrigin() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (process.env.NODE_ENV === "production") throw new Error("Set NEXT_PUBLIC_SITE_URL so payment return links cannot be forged.");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
   const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");

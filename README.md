@@ -40,8 +40,8 @@ Tip: use a Neon **branch** (for example `dev`) for local work and the main branc
 For local development without Neon you can run Postgres in Docker:
 
 ```bash
-docker run -d --name somma-pg-dev -e POSTGRES_USER=somma -e POSTGRES_PASSWORD=somma_local_dev -e POSTGRES_DB=somma -p 55432:5432 postgres:17-alpine
-# DATABASE_URL and DIRECT_URL = postgresql://somma:somma_local_dev@localhost:55432/somma
+docker run -d --name somma-pg-dev -e POSTGRES_USER=somma -e POSTGRES_PASSWORD=change-me -e POSTGRES_DB=somma -p 55432:5432 postgres:17-alpine
+# DATABASE_URL and DIRECT_URL = postgresql://somma:change-me@localhost:55432/somma
 ```
 
 ### Admin sign-in (built in)
@@ -65,6 +65,17 @@ Without `FLW_SECRET_KEY`, registrations are still saved and marked Unpaid, and t
 ### Events and flyer storage (Neon)
 
 Event flyers upload to the Neon storage bucket `public-bucket` using the `AWS_*` values already in `.env.local` and are served from `/media/...`. In the admin: **Events > New event**, fill it in, upload the flyer, **Publish**, then **Copy link** to share it. Drafts can be checked with the **Preview** link before publishing.
+
+## Security
+
+- **Admin sign-in:** scrypt-hashed passwords; database sessions with `__Host-` httpOnly cookies (7 days); **two-step verification is required** for every admin (authenticator app codes, single use, plus 8 one-time recovery codes). Changing payment keys or the team needs your password again.
+- **Brute force and spam:** rate limits in Neon per IP and per email for login and two-step codes, and per IP for registration, event sign-up, contact and payment retries. Identical answers whether or not an account or registration exists.
+- **Browser protections:** strict Content-Security-Policy with a per-request nonce (`src/proxy.ts`), HSTS, frame blocking, COOP, a locked-down Permissions-Policy; admin pages are `no-store` and `noindex`.
+- **Payments:** every Flutterwave transaction is re-verified server-side (amount, currency, reference that belongs to the registration); the webhook needs the secret hash; payment keys are encrypted at rest with `APP_SECRET` (AES-256-GCM).
+- **Uploads:** flyers are accepted only if their bytes are a real JPG, PNG or WebP; `/media` serves only event flyer keys, with a sandbox CSP.
+- **Dependencies:** `npm audit` is clean; patched `effect` and `deepmerge-ts` are pinned via `overrides`.
+
+Lost phone? Another admin can't reset it for you; run `npm run admin:create` with your email to reset your password, which also clears two-step so you can set it up again.
 
 ## Deploy (Vercel)
 

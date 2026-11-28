@@ -8,6 +8,7 @@ import { checkAdmin } from "@/lib/admin";
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   const check = await checkAdmin();
   if (!check.ok) redirect("/admin/login");
+  if (!check.totpEnabled) redirect("/admin/security/setup");
 
   const signOut = (
     <form action={logoutAction}>

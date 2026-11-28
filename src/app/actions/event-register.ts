@@ -4,7 +4,8 @@ import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { isPast, seatsLeft } from "@/lib/events";
+import { isPast, seatHoldersWhere, seatsLeft } from "@/lib/events";
+import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
 import { paymentsEnabled, startPayment } from "@/lib/flutterwave";
 import { formatMoney } from "@/lib/money";
 
@@ -44,19 +45,20 @@ export async function registerForEvent(_prev: EventRegisterState, formData: Form
     return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values };
   }
   const data = parsed.data;
+  if (!(await allowIp(LIMITS.eventRegister))) return { status: "error", message: TOO_MANY, values };
 
   const event = await db.event.findUnique({
     where: { id: data.eventId },
-    include: { _count: { select: { registrations: { where: { status: "CONFIRMED", paymentStatus: { not: "UNPAID" } } } } } },
+    include: { _count: { select: { registrations: { where: seatHoldersWhere() } } } },
   });
   if (!event || !event.published) return { status: "error", message: "This event is no longer available.", values };
   if (!event.registrationOpen || isPast(event)) return { status: "error", message: "Registration for this event is closed.", values };
 
   const fee = event.feeKobo;
   let reg = await db.eventRegistration.findUnique({ where: { eventId_email: { eventId: event.id, email: data.email } } });
-  if (reg && (reg.paymentStatus !== "UNPAID" || fee === 0)) {
-    return { status: "error", message: `${data.email} is already registered for ${event.title}.`, values };
-  }
+  const doneMessage = `You are registered for ${event.title}. The SOMMA team will keep in touch at ${data.email}.`;
+  if (reg && reg.status === "CANCELLED") return { status: "error", message: "Please contact the SOMMA team about this registration.", values };
+  if (reg && (reg.paymentStatus !== "UNPAID" || fee === 0)) return { status: "success", message: doneMessage, joinDetails: fee === 0 ? event.joinDetails : null };
   if (!reg && seatsLeft(event) === 0) return { status: "error", message: "Sorry, this event is fully booked.", values };
 
   try {
@@ -76,7 +78,7 @@ export async function registerForEvent(_prev: EventRegisterState, formData: Form
         });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      return { status: "error", message: `${data.email} is already registered for ${event.title}.`, values };
+      return { status: "success", message: doneMessage, joinDetails: fee === 0 ? event.joinDetails : null };
     }
     console.error("[event register] failed", err);
     return { status: "error", message: "We could not save your registration just now. Please try again in a moment.", values };
@@ -95,9 +97,9 @@ export async function registerForEvent(_prev: EventRegisterState, formData: Form
     const url = await startPayment({
       kind: "event",
       id: reg.id,
-      email: reg.email,
-      fullName: reg.fullName,
-      phone: reg.phone,
+      email: data.email,
+      fullName: data.fullName,
+      phone: data.phone ?? null,
       amountKobo: reg.amountKobo,
       currency: reg.currency,
       title: event.title,

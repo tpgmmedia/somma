@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/admin";
+import { confirmPassword, requireAdmin } from "@/lib/admin";
 import { MIN_PASSWORD, endOtherSessions, hashPassword, verifyPassword } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -11,7 +11,8 @@ export type TeamState = { ok: boolean; message: string } | null;
 const password = z.string().min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters.`).max(200);
 
 export async function addAdmin(_prev: TeamState, fd: FormData): Promise<TeamState> {
-  await requireAdmin();
+  const me = await requireAdmin();
+  if (!(await confirmPassword(me.id, fd.get("currentPassword")))) return { ok: false, message: "Enter your own current password to confirm." };
   const parsed = z
     .object({
       name: z.string().trim().min(2, "Enter their name.").max(80),
@@ -24,13 +25,14 @@ export async function addAdmin(_prev: TeamState, fd: FormData): Promise<TeamStat
   if (await db.adminUser.findUnique({ where: { email } })) return { ok: false, message: `${email} is already an admin.` };
   await db.adminUser.create({ data: { name, email, passwordHash: await hashPassword(parsed.data.password) } });
   revalidatePath("/admin/team");
-  return { ok: true, message: `${name} can now sign in with ${email}. Share the password with them privately.` };
+  return { ok: true, message: `${name} can now sign in with ${email}. Share the password privately; they will set up two-step verification on first sign-in.` };
 }
 
 export async function removeAdmin(fd: FormData) {
   const me = await requireAdmin();
   const id = z.string().min(1).parse(fd.get("id"));
   if (id === me.id) return; // you cannot remove yourself
+  if (!(await confirmPassword(me.id, fd.get("currentPassword")))) return;
   if ((await db.adminUser.count()) <= 1) return; // keep at least one admin
   await db.adminUser.delete({ where: { id } }); // their sessions go with them
   revalidatePath("/admin/team");

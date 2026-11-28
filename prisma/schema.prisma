@@ -133,6 +133,11 @@ model AdminUser {
   passwordHash String // scrypt$N$r$p$salt$key
   failedLogins Int            @default(0)
   lockedUntil  DateTime?
+  // Two-step verification (TOTP). Secret is encrypted with APP_SECRET.
+  totpSecret    String?
+  totpEnabled   Boolean       @default(false)
+  totpLastStep  Int? // last accepted 30-second step, blocks code reuse
+  recoveryCodes Json          @default("[]") // SHA-256 hashes of unused one-time codes
   lastLoginAt  DateTime?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
@@ -146,6 +151,7 @@ model AdminSession {
   userId    String
   expiresAt DateTime
   userAgent String?
+  pending   Boolean   @default(false) // password OK, two-step code still needed
   createdAt DateTime  @default(now())
 
   @@index([userId])
@@ -158,4 +164,13 @@ model Setting {
   value     String   @db.Text
   updatedBy String?
   updatedAt DateTime @updatedAt
+}
+
+// Fixed-window rate limits for login and public forms (works across serverless instances).
+model RateLimit {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+
+  @@index([resetAt])
 }

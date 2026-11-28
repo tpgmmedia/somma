@@ -4,7 +4,7 @@ import { siteOrigin } from "@/lib/flutterwave";
 export const dynamic = "force-dynamic";
 
 const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
+const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/\r?\n|\r/g, "\\n").replace(/([,;])/g, "\\$1");
 
 // Add-to-calendar file (.ics) for an event.
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {

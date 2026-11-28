@@ -83,6 +83,7 @@ export default async function SettingsPage() {
             <summary className="cursor-pointer text-sm font-semibold text-bad">Remove saved keys</summary>
             <form action={clearPaymentSettings} className="mt-3 flex flex-wrap items-center gap-3">
               <p className="text-sm text-muted">Online payment stops until new keys are saved. Registrations will be saved as unpaid.</p>
+              <input name="currentPassword" type="password" required placeholder="Your password" autoComplete="current-password" className="rounded-lg border border-line-2 bg-bg px-3 py-2 text-sm text-fg focus:border-accent focus:outline-none" />
               <button type="submit" className="rounded-full bg-bad px-4 py-2 text-sm font-semibold text-bg">Remove keys</button>
             </form>
           </details>

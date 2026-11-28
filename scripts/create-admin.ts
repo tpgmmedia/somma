@@ -49,9 +49,13 @@ async function main() {
 
   const passwordHash = await hashPassword(password);
   if (existing) {
-    await db.adminUser.update({ where: { id: existing.id }, data: { passwordHash, name: name || existing.name, failedLogins: 0, lockedUntil: null } });
+    await db.adminUser.update({
+      where: { id: existing.id },
+      // A reset also clears two-step verification (lost phone); it is set up again at the next sign-in.
+      data: { passwordHash, name: name || existing.name, failedLogins: 0, lockedUntil: null, totpEnabled: false, totpSecret: null, totpLastStep: null, recoveryCodes: [] },
+    });
     await db.adminSession.deleteMany({ where: { userId: existing.id } });
-    console.log(`\nPassword reset for ${email}. Sign in at /admin/login.`);
+    console.log(`\nPassword reset for ${email}. Two-step verification will be set up again at the next sign-in at /admin/login.`);
   } else {
     await db.adminUser.create({ data: { email, name, passwordHash } });
     console.log(`\nAdmin created for ${email}. Sign in at /admin/login.`);

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import { paymentsEnabled, startPayment } from "@/lib/flutterwave";
+import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
 
 export type RegisterState = {
   status: "idle" | "success" | "error" | "redirect";
@@ -58,6 +59,7 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
     return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values };
   }
   const data = parsed.data;
+  if (!(await allowIp(LIMITS.register))) return { status: "error", message: TOO_MANY, values };
 
   const programme = await db.programme.findUnique({ where: { slug: data.programme } });
   if (!programme) return { status: "error", message: "That programme is no longer available. Please choose another.", values };
@@ -71,9 +73,9 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
   // One registration per person per programme. If they registered before but
   // never paid, send them back to payment instead of turning them away.
   let reg = await db.registration.findUnique({ where: { programmeId_email: { programmeId: programme.id, email: data.email } } });
-  if (reg && (reg.paymentStatus === "PAID" || fee === 0)) {
-    return { status: "error", message: `${data.email} is already registered for ${programme.name}.`, values };
-  }
+  const doneMessage = `You are registered for ${programme.name}. The SOMMA team will contact you at ${data.email} with the next steps.`;
+  if (reg && (reg.paymentStatus === "PAID" || fee === 0)) return { status: "success", message: doneMessage };
+  if (reg && reg.status === "DECLINED") return { status: "error", message: "Please contact the SOMMA team about this registration.", values };
 
   try {
     if (!reg) {
@@ -96,7 +98,7 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
     }
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
-      return { status: "error", message: `${data.email} is already registered for ${programme.name}.`, values };
+      return { status: "success", message: doneMessage };
     }
     console.error("[register] failed", err);
     return { status: "error", message: "We could not save your registration just now. Please try again in a moment.", values };
@@ -118,9 +120,9 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
     const url = await startPayment({
       kind: "programme",
       id: reg.id,
-      email: reg.email,
-      fullName: reg.fullName,
-      phone: reg.phone,
+      email: data.email,
+      fullName: data.fullName,
+      phone: data.phone ?? null,
       amountKobo: reg.amountKobo,
       currency: reg.currency,
       title: programme.name,
@@ -140,15 +142,15 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
 export async function retryPayment(formData: FormData) {
   const id = z.string().min(1).parse(formData.get("registrationId"));
   const kind = formData.get("kind") === "event" ? "event" : "programme";
-  if (!(await paymentsEnabled())) return;
+  if (!(await paymentsEnabled()) || !(await allowIp(LIMITS.payment))) return;
   let url: string | null = null;
   if (kind === "event") {
     const reg = await db.eventRegistration.findUnique({ where: { id }, include: { event: { select: { slug: true, title: true } } } });
-    if (!reg || reg.paymentStatus !== "UNPAID") return;
+    if (!reg || reg.paymentStatus !== "UNPAID" || reg.status === "CANCELLED") return;
     url = await startPayment({ kind, id: reg.id, email: reg.email, fullName: reg.fullName, phone: reg.phone, amountKobo: reg.amountKobo, currency: reg.currency, title: reg.event.title, slug: reg.event.slug });
   } else {
     const reg = await db.registration.findUnique({ where: { id }, include: { programme: { select: { slug: true, name: true } } } });
-    if (!reg || reg.paymentStatus !== "UNPAID") return;
+    if (!reg || reg.paymentStatus !== "UNPAID" || reg.status === "DECLINED") return;
     url = await startPayment({ kind, id: reg.id, email: reg.email, fullName: reg.fullName, phone: reg.phone, amountKobo: reg.amountKobo, currency: reg.currency, title: reg.programme.name, slug: reg.programme.slug });
   }
   redirect(url);

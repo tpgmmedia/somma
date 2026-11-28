@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "@/lib/admin";
+import { confirmPassword, requireAdmin } from "@/lib/admin";
 import { call } from "@/lib/flutterwave";
 import { secretsReady } from "@/lib/secret-box";
 import { FLW, flutterwaveConfig, writeSetting } from "@/lib/settings";
@@ -16,6 +16,7 @@ const text = (fd: FormData, k: string) => {
 export async function savePaymentSettings(_prev: SettingsState, fd: FormData): Promise<SettingsState> {
   const me = await requireAdmin();
   if (!secretsReady()) return { ok: false, message: "The server is missing APP_SECRET, so keys cannot be stored safely yet." };
+  if (!(await confirmPassword(me.id, fd.get("currentPassword")))) return { ok: false, message: "Enter your current password to confirm." };
 
   const publicKey = text(fd, "publicKey");
   const secretKey = text(fd, "secretKey");
@@ -50,8 +51,9 @@ export async function testFlutterwave(_prev: SettingsState): Promise<SettingsSta
   }
 }
 
-export async function clearPaymentSettings() {
+export async function clearPaymentSettings(fd: FormData) {
   const me = await requireAdmin();
+  if (!(await confirmPassword(me.id, fd.get("currentPassword")))) return;
   await Promise.all([writeSetting(FLW.publicKey, null, me.email), writeSetting(FLW.secretKey, null, me.email), writeSetting(FLW.secretHash, null, me.email)]);
   revalidatePath("/", "layout");
 }

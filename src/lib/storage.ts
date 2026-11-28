@@ -82,16 +82,25 @@ export async function deleteObject(key: string) {
   await s3("DELETE", `/${encodeURIComponent(bucketName())}/${encodeKey(key)}`);
 }
 
-const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+
+/** The real image type from the file's first bytes (never trust the browser's claim). */
+function sniffImage(b: Buffer): { ext: "jpg" | "png" | "webp"; type: string } | null {
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return { ext: "jpg", type: "image/jpeg" };
+  if (b.length > 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return { ext: "png", type: "image/png" };
+  if (b.length > 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") return { ext: "webp", type: "image/webp" };
+  return null;
+}
 
 /** Validates and uploads an image File; returns the storage key. */
 export async function uploadImage(file: File, prefix: string) {
-  const ext = IMAGE_TYPES[file.type];
-  if (!ext) throw new Error("Use a JPG, PNG or WebP image.");
   if (file.size > MAX_IMAGE_BYTES) throw new Error("Images must be 8 MB or smaller.");
-  const key = `${prefix}/${Date.now().toString(36)}-${randomBytes(6).toString("hex")}.${ext}`;
-  await putObject(key, Buffer.from(await file.arrayBuffer()), file.type);
+  const body = Buffer.from(await file.arrayBuffer());
+  const kind = sniffImage(body);
+  if (!kind) throw new Error("Use a JPG, PNG or WebP image.");
+  const safePrefix = prefix.toLowerCase().replace(/[^a-z0-9/-]/g, "-").slice(0, 100);
+  const key = `${safePrefix}/${Date.now().toString(36)}-${randomBytes(6).toString("hex")}.${kind.ext}`;
+  await putObject(key, body, kind.type);
   return key;
 }
 

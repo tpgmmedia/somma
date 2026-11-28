@@ -83,6 +83,10 @@ export function PaymentSettingsForm({ saved, disabled }: { saved: Saved; disable
         <label className="flex items-center gap-2 text-sm text-muted">
           <input type="checkbox" className="size-4 accent-[#d42b2f]" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show what I type
         </label>
+        <div className="grid gap-1.5 md:max-w-sm">
+          <label htmlFor="flw-confirm" className={label}>Your password (to confirm)</label>
+          <input id="flw-confirm" name="currentPassword" data-secret type="password" required className={input} autoComplete="current-password" />
+        </div>
       </fieldset>
       <div className="flex flex-wrap items-center gap-4">
         <button type="submit" disabled={disabled || pending} className="rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-on-accent hover:bg-accent-2 disabled:opacity-60">

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Big_Shoulders, Big_Shoulders_Stencil, Geist, Geist_Mono } from "next/font/google";
 import { SITE } from "@/lib/content";
 import "./globals.css";
@@ -27,11 +28,12 @@ const boot = `(function(){var d=document.documentElement;d.classList.add('js');t
 
 const ICONS = "add,arrow_forward,calendar_month,check,close,content_copy,dashboard,download,edit,event,groups,how_to_reg,inbox,link,mail,manage_accounts,north_east,school,settings,visibility";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" className={`${shoulders.variable} ${stencil.variable} ${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: boot }} />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: boot }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* Material Symbols, subset to the icons the site uses */}

@@ -94,12 +94,17 @@ export const shortDate = (d: Date, tz: string) =>
 export const isPast = (e: { startsAt: Date; endsAt: Date | null }) => (e.endsAt ?? e.startsAt).getTime() < Date.now();
 
 /* ---------------------------------------------------------- queries */
+/** Who holds a seat: confirmed and paid/free, or unpaid but started paying in the last 30 minutes. */
+export const seatHoldersWhere = () => ({
+  status: "CONFIRMED",
+  OR: [{ paymentStatus: { not: "UNPAID" } }, { createdAt: { gt: new Date(Date.now() - 30 * 60000) } }],
+});
 export async function getPublishedEvents() {
   try {
     const events = await db.event.findMany({
       where: { published: true },
       orderBy: { startsAt: "asc" },
-      include: { _count: { select: { registrations: { where: { status: "CONFIRMED", paymentStatus: { not: "UNPAID" } } } } } },
+      include: { _count: { select: { registrations: { where: seatHoldersWhere() } } } },
     });
     const upcoming = events.filter((e) => !isPast(e));
     const past = events.filter(isPast).reverse();
@@ -113,7 +118,7 @@ export async function getPublishedEvents() {
 export async function getEventBySlug(slug: string) {
   return db.event.findUnique({
     where: { slug },
-    include: { _count: { select: { registrations: { where: { status: "CONFIRMED", paymentStatus: { not: "UNPAID" } } } } } },
+    include: { _count: { select: { registrations: { where: seatHoldersWhere() } } } },
   });
 }
 

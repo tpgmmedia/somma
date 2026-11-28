@@ -4,6 +4,7 @@ import { retryPayment } from "@/app/actions/register";
 import { PageHero } from "@/components/site/blocks";
 import { applyTransaction, findByReference, paymentsEnabled, verifyByReference, verifyTransaction } from "@/lib/flutterwave";
 import { formatMoney } from "@/lib/money";
+import { LIMITS, allowIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Payment", robots: { index: false } };
@@ -19,12 +20,16 @@ export default async function PaymentResultPage({ searchParams }: Props) {
 
   const payments = await paymentsEnabled();
   let found = ref ? await findByReference(ref) : null;
-  if (found && found.reg.paymentStatus !== "PAID" && payments && ref) {
+  if (found && found.reg.paymentStatus !== "PAID" && payments && ref && (await allowIp(LIMITS.payment))) {
     try {
-      found = (await applyTransaction(transactionId ? await verifyTransaction(transactionId) : await verifyByReference(ref))) ?? found;
+      // Only trust a transaction that belongs to this page's own reference.
+      let tx = transactionId ? await verifyTransaction(transactionId) : null;
+      if (!tx || tx.tx_ref !== ref) tx = await verifyByReference(ref);
+      if (tx.tx_ref === ref) await applyTransaction(tx);
     } catch (err) {
       console.error("[payment] verify failed", err);
     }
+    found = await findByReference(ref);
   }
 
   const paid = found?.reg.paymentStatus === "PAID";

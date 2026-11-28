@@ -1,19 +1,25 @@
 import { getObject, storageEnabled } from "@/lib/storage";
 
-// Serves uploaded images (event flyers) from Neon storage. Keys are random and
-// never reused, so responses can be cached for a year.
+// Serves event flyers from Neon storage. Only keys the uploader creates are
+// allowed, the type comes from the extension (not from storage), and the
+// response can never run as a page.
+const KEY = /^events\/[a-z0-9-]{1,100}\/[a-z0-9-]{1,80}\.(jpg|png|webp)$/;
+const TYPES = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
+
 export async function GET(_req: Request, { params }: { params: Promise<{ key: string[] }> }) {
   const { key } = await params;
   const path = key.join("/");
-  if (!storageEnabled() || !/^[a-z0-9/_.-]+$/i.test(path) || path.includes("..")) {
-    return new Response("Not found", { status: 404 });
-  }
+  const m = KEY.exec(path);
+  if (!storageEnabled() || !m) return new Response("Not found", { status: 404 });
   const res = await getObject(path);
   if (!res.ok || !res.body) return new Response("Not found", { status: 404 });
   return new Response(res.body, {
     headers: {
-      "Content-Type": res.headers.get("content-type") ?? "application/octet-stream",
+      "Content-Type": TYPES[m[1] as keyof typeof TYPES],
       "Cache-Control": "public, max-age=31536000, immutable",
+      "Content-Disposition": "inline",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

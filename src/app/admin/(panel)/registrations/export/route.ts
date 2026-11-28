@@ -13,7 +13,7 @@ function cell(v: unknown): string {
 
 export async function GET(req: Request) {
   const check = await checkAdmin();
-  if (!check.ok) return new Response("Forbidden", { status: 403 });
+  if (!check.ok || !check.totpEnabled) return new Response("Forbidden", { status: 403 });
 
   const filters = readFilters(new URL(req.url).searchParams);
   const rows = await db.registration.findMany({
