@@ -301,10 +301,58 @@ button { font: inherit; color: inherit; }
 .cell.c-d { grid-column: span 12; flex-direction: row; align-items: flex-end; gap: 32px; }
 .cell canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
 .cell > *:not(canvas) { position: relative; z-index: 1; }
-.photo-slot { position: relative; flex: 1; min-height: 220px; margin: 20px 0; border-radius: 10px; border: 1px dashed var(--line-2); background: repeating-linear-gradient(135deg, transparent 0 14px, rgba(243, 240, 210, 0.025) 14px 15px); display: flex; align-items: flex-end; padding: 14px; overflow: hidden; }
-.photo-slot span { font: 500 11px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
 .ring { width: 140px; height: 140px; border-radius: 50%; border: 1.5px dashed rgba(26, 34, 19, 0.5); display: grid; place-items: center; font: 900 42px var(--stencil); align-self: flex-end; animation: spin 18s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* "mission briefing" illustrations (src/components/site/illustrations.tsx) */
+.ill { display: block; width: 100%; height: auto; overflow: visible; }
+.ill-slot { position: relative; flex: 1; min-height: 220px; margin: 20px 0; display: flex; align-items: center; justify-content: center; }
+.ill-slot .ill { max-height: 380px; }
+.ill-grid line { stroke: rgba(243, 240, 210, 0.05); stroke-width: 1; }
+.ill-frame { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: square; }
+.ill-label { font: 500 9px var(--mono); letter-spacing: 0.14em; fill: var(--dim); }
+.ill-body { fill: rgba(243, 240, 210, 0.14); stroke: rgba(243, 240, 210, 0.6); stroke-width: 1.2; }
+.ill-head { fill: rgba(243, 240, 210, 0.88); }
+.ill-lead .ill-body { fill: rgba(212, 43, 47, 0.3); stroke: var(--accent); }
+.ill-lead .ill-head { fill: var(--accent); }
+.ill-gold .ill-body { fill: rgba(207, 168, 119, 0.25); stroke: var(--gold); }
+.ill-gold .ill-head { fill: var(--gold); }
+.ill-book path { fill: var(--gold); opacity: 0.85; }
+.ill-board { fill: rgba(243, 240, 210, 0.75); }
+.ill-lectern { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+.ill-wave { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 5; animation: ill-wave 3.2s ease-out infinite; }
+.ill-wave.w2 { animation-delay: 0.5s; }
+.ill-wave.w3 { animation-delay: 1s; }
+@keyframes ill-wave { 0% { opacity: 0; } 30% { opacity: 0.85; } 100% { opacity: 0; } }
+.ill-mark { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+.ill-mark circle { stroke-dasharray: 4 4; animation: spin 14s linear infinite; transform-box: fill-box; transform-origin: center; }
+/* target, drawn for the cream card */
+.ill-target { width: 150px; align-self: flex-end; }
+.ill-t-spin { fill: none; stroke: rgba(26, 34, 19, 0.5); stroke-width: 1.5; stroke-dasharray: 5 6; animation: spin 18s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ill-t-ring { fill: none; stroke: rgba(26, 34, 19, 0.6); stroke-width: 1.4; }
+.ill-t-hit { fill: var(--accent); }
+.ill-t-hit.soft { opacity: 0.55; }
+.ill-t-ping { fill: none; stroke: var(--accent); stroke-width: 1.5; animation: ill-pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+/* route over the map */
+.ill-route-base { fill: none; stroke: rgba(243, 240, 210, 0.3); stroke-width: 2; stroke-dasharray: 4 6; }
+.ill-route { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: ill-draw 6s ease-in-out infinite; }
+@keyframes ill-draw { 0% { stroke-dashoffset: 100; } 55%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+.ill-wp { fill: var(--surface); stroke: var(--gold); stroke-width: 2; }
+.ill-dest { fill: var(--accent); }
+.ill-cross { stroke: var(--fg); stroke-width: 2; stroke-linecap: round; fill: none; }
+.ill-pulse { fill: none; stroke: var(--accent); stroke-width: 1.5; animation: ill-pulse 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ill-pulse { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(2); opacity: 0; } }
+/* huddle */
+.ill-huddle { width: min(320px, 40%); flex: none; margin-left: auto; }
+.ill-unity { fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-dasharray: 2 7; animation: spin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ill-ring-in { fill: rgba(207, 168, 119, 0.06); stroke: rgba(243, 240, 210, 0.12); }
+.ill-bible path { fill: rgba(243, 240, 210, 0.9); }
+.ill-bible .ill-bible-cross { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; }
+@media (prefers-reduced-motion: reduce) {
+  .ill *, .ill { animation: none !important; }
+  .ill-route { stroke-dashoffset: 0; }
+  .ill-wave { opacity: 0.6; }
+}
 
 /* amber call to action band */
 .cta { padding-block: clamp(40px, 8vh, 96px); }
@@ -422,6 +470,7 @@ button { font: inherit; color: inherit; }
   .bento { grid-template-columns: 1fr; }
   .cell.c-a, .cell.c-b, .cell.c-c, .cell.c-d { grid-column: auto; grid-row: auto; }
   .cell.c-d { flex-direction: column; align-items: flex-start; }
+  .ill-huddle { width: 100%; max-width: 360px; margin-left: 0; }
   .two-col { grid-template-columns: 1fr; }
   .stack-card { grid-template-columns: 1fr; align-items: start; min-height: 0; }
   .reqs { grid-template-columns: 1fr; }

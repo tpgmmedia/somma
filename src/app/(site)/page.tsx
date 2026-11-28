@@ -5,6 +5,7 @@ import { SITE, TRAINING_FORMAT } from "@/lib/content";
 import { EventCard } from "@/components/site/event-card";
 import { getPublishedEvents } from "@/lib/events";
 import { getProgrammes } from "@/lib/programmes";
+import { BriefingIllustration, HuddleIllustration, RouteIllustration, TargetIllustration } from "@/components/site/illustrations";
 
 // Programme status is edited in /admin, so always render fresh.
 export const dynamic = "force-dynamic";
@@ -151,9 +152,8 @@ export default async function HomePage() {
           </div>
           <div className="bento" data-bento>
             <article className="cell c-a">
-              <div className="photo-slot">
-                {/* TODO: replace with a real photo of a class or prayer meeting (about 1600 × 1200). */}
-                <span>Photo slot · class or prayer meeting</span>
+              <div className="ill-slot">
+                <BriefingIllustration />
               </div>
               <div>
                 <h3>{classes.title}</h3>
@@ -161,7 +161,7 @@ export default async function HomePage() {
               </div>
             </article>
             <article className="cell c-b">
-              <div className="ring" aria-hidden="true">✦</div>
+              <TargetIllustration />
               <div>
                 <h3>{tests.title}</h3>
                 <p>{tests.body}</p>
@@ -169,7 +169,9 @@ export default async function HomePage() {
             </article>
             <article className="cell c-c">
               <TopoCanvas variant="mute" seed={31} />
-              <div />
+              <div className="ill-slot" style={{ margin: "8px 0 16px", minHeight: 150 }}>
+                <RouteIllustration />
+              </div>
               <div>
                 <h3>{project.title}</h3>
                 <p>{project.body}</p>
@@ -180,6 +182,7 @@ export default async function HomePage() {
                 <h3>{group.title}</h3>
                 <p>{group.body}</p>
               </div>
+              <HuddleIllustration />
             </article>
           </div>
         </div>
