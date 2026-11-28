@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CtaBand, StatusPill } from "@/components/site/blocks";
 import { TopoCanvas } from "@/components/site/topo-canvas";
 import { APOLOGETICS } from "@/lib/content";
+import { formatMoney } from "@/lib/money";
 import { getProgramme } from "@/lib/programmes";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export default async function SchoolOfApologeticsPage() {
         <div className="wrap">
           <div className="hero-inner">
             <div className="crumbs" data-hero-fade>
-              <Link href="/#programmes">Programmes</Link>
+              <Link href="/programmes">Programmes</Link>
               <span>/</span>
               <span>{p.name}</span>
             </div>
@@ -46,12 +47,14 @@ export default async function SchoolOfApologeticsPage() {
               </Link>
             </div>
           </div>
-          <dl className="facts" data-hero-fade>
+          <dl className="facts" data-hero-fade style={{ "--cols": p.feeKobo > 0 ? 4 : 3 } as React.CSSProperties}>
             <div className="fact">
-              <dt>Duration</dt>
+              <dt>Dates</dt>
               <dd>
-                {p.duration}
-                <small>{p.format}</small>
+                {p.schedule}
+                <small>
+                  {p.duration}, {p.format.toLowerCase()}
+                </small>
               </dd>
             </div>
             <div className="fact">
@@ -68,6 +71,15 @@ export default async function SchoolOfApologeticsPage() {
                 <small>From foundations to Gospel communication</small>
               </dd>
             </div>
+            {p.feeKobo > 0 && (
+              <div className="fact">
+                <dt>Registration fee</dt>
+                <dd>
+                  {formatMoney(p.feeKobo, p.currency)}
+                  <small>Paid online when you register</small>
+                </dd>
+              </div>
+            )}
           </dl>
         </div>
       </section>
@@ -135,6 +147,36 @@ export default async function SchoolOfApologeticsPage() {
 
       <section className="section">
         <div className="wrap">
+          <div className="section-head">
+            <h2 className="h2" data-lines>
+              Facilitators
+            </h2>
+            <p className="lede" data-fade>
+              In partnership with <strong>{APOLOGETICS.partner}</strong>.
+            </p>
+          </div>
+          <ul className="facilitators" data-stagger>
+            {APOLOGETICS.facilitators.map((f) => (
+              <li key={f.name}>
+                <div className="avatar">
+                  {f.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={f.photo} alt={`Portrait of ${f.name}`} width={240} height={240} loading="lazy" />
+                  ) : (
+                    <span aria-hidden="true">{f.name.split(" ").map((w) => w[0]).join("")}</span>
+                  )}
+                </div>
+                <b>{f.name}</b>
+                <span className="role">{f.role}</span>
+                {f.note && <span className="note">{f.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="wrap">
           <p className="quote scrub" data-scrub>
             This is more than acquiring knowledge. It is about building a faith that is <span className="hl">informed, grounded, and able to stand.</span>
           </p>
@@ -143,7 +185,7 @@ export default async function SchoolOfApologeticsPage() {
 
       <CtaBand
         title="Become a confident defender of the faith."
-        body={p.registrationOpen ? "A weeklong online training. Five modules, twelve intensive sessions. Registration is open." : `${p.registrationNote}.`}
+        body={p.registrationOpen ? `${p.schedule}, online. Five modules, twelve intensive sessions.${p.feeKobo > 0 ? ` Registration fee ${formatMoney(p.feeKobo, p.currency)}.` : ""}` : `${p.registrationNote}.`}
         actions={
           p.registrationOpen
             ? [

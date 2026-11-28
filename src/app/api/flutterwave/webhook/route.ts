@@ -1,0 +1,26 @@
+import { revalidatePath } from "next/cache";
+import { applyTransaction, verifyTransaction, verifyWebhookHash } from "@/lib/flutterwave";
+
+export const dynamic = "force-dynamic";
+
+// In the Flutterwave dashboard (Settings > Webhooks) set:
+//   URL:         https://<your-domain>/api/flutterwave/webhook
+//   Secret hash: the same value as FLW_SECRET_HASH
+// It confirms payments even if the payer closes the tab before returning.
+export async function POST(req: Request) {
+  if (!verifyWebhookHash(req.headers.get("verif-hash"))) {
+    return new Response("Invalid signature", { status: 401 });
+  }
+  try {
+    const event = (await req.json()) as { event?: string; data?: { id?: number; status?: string } };
+    if (event.event === "charge.completed" && event.data?.id) {
+      // Never trust the webhook body alone: re-check the transaction with Flutterwave.
+      await applyTransaction(await verifyTransaction(event.data.id));
+      revalidatePath("/admin", "layout");
+    }
+  } catch (err) {
+    console.error("[flutterwave webhook] failed", err);
+    return new Response("Error", { status: 500 });
+  }
+  return new Response("ok");
+}

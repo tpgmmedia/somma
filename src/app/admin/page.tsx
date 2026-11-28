@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PageTitle, StatusBadge, fmtDate } from "@/components/admin/ui";
 import { adminOrNull } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { formatMoney } from "@/lib/money";
 
 export const metadata = { title: "Dashboard" };
 
@@ -9,25 +10,34 @@ export default async function AdminDashboard() {
   if (!(await adminOrNull())) return null;
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const [total, pending, lastWeek, programmes, recent] = await Promise.all([
+  const [total, pending, lastWeek, programmes, recent, paidByCurrency, unpaid, unread] = await Promise.all([
     db.registration.count(),
     db.registration.count({ where: { status: "PENDING" } }),
     db.registration.count({ where: { createdAt: { gte: weekAgo } } }),
     db.programme.findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { registrations: true } } } }),
     db.registration.findMany({ orderBy: { createdAt: "desc" }, take: 8, include: { programme: { select: { name: true } } } }),
+    db.registration.groupBy({ by: ["currency"], where: { paymentStatus: "PAID" }, _sum: { amountKobo: true } }),
+    db.registration.count({ where: { paymentStatus: "UNPAID" } }),
+    db.contactMessage.count({ where: { status: "NEW" } }),
   ]);
+  const collected = paidByCurrency.length
+    ? paidByCurrency.map((g) => formatMoney(g._sum.amountKobo ?? 0, g.currency)).join(" + ")
+    : formatMoney(0, "NGN");
 
   const stats = [
     { label: "Registrations", value: total, href: "/admin/registrations" },
     { label: "Awaiting review", value: pending, href: "/admin/registrations?status=PENDING", accent: pending > 0 },
+    { label: "Fees collected", value: collected, href: "/admin/registrations?payment=PAID" },
+    { label: "Awaiting payment", value: unpaid, href: "/admin/registrations?payment=UNPAID" },
     { label: "Last 7 days", value: lastWeek, href: "/admin/registrations" },
+    { label: "Unread messages", value: unread, href: "/admin/messages", accent: unread > 0 },
   ];
 
   return (
     <>
-      <PageTitle title="Dashboard" sub="Registrations and programme status at a glance." />
+      <PageTitle title="Dashboard" sub="Registrations, payments and messages at a glance." />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {stats.map((s) => (
           <Link
             key={s.label}
@@ -35,7 +45,7 @@ export default async function AdminDashboard() {
             className={`group rounded-2xl border p-6 transition-colors ${s.accent ? "border-accent/50 bg-accent/10" : "border-line bg-surface hover:border-line-2"}`}
           >
             <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-dim">{s.label}</div>
-            <div className={`mt-3 font-display text-6xl leading-none font-black tabular-nums ${s.accent ? "text-accent" : ""}`}>{s.value}</div>
+            <div className={`mt-3 font-display text-5xl leading-none font-black tabular-nums md:text-6xl ${s.accent ? "text-accent" : ""}`}>{s.value}</div>
           </Link>
         ))}
       </div>

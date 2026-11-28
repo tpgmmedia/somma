@@ -3,6 +3,8 @@ import Link from "next/link";
 import { StatusPill } from "@/components/site/blocks";
 import { RegisterForm } from "@/components/site/register-form";
 import { TopoCanvas } from "@/components/site/topo-canvas";
+import { formatMoney } from "@/lib/money";
+import { paymentsEnabled } from "@/lib/flutterwave";
 import { getProgrammes } from "@/lib/programmes";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +51,7 @@ export default async function RegisterPage({ searchParams }: Props) {
                 <span>
                   {p.duration} · {p.schedule} · {p.format}
                 </span>
+                <span>Fee: {p.feeKobo > 0 ? formatMoney(p.feeKobo, p.currency) : "Free"}</span>
                 <Link href={`/programmes/${p.slug}`} className="program-link" style={{ fontSize: 15 }}>
                   About this school <span className="ico" aria-hidden="true">arrow_forward</span>
                 </Link>
@@ -57,7 +60,11 @@ export default async function RegisterPage({ searchParams }: Props) {
           </aside>
 
           {open.length ? (
-            <RegisterForm programmes={open.map(({ slug, name, duration, format }) => ({ slug, name, duration, format }))} selected={selected} />
+            <RegisterForm
+              programmes={open.map(({ slug, name, duration, format, feeKobo, currency }) => ({ slug, name, duration, format, feeKobo, currency }))}
+              selected={selected}
+              paymentsEnabled={paymentsEnabled()}
+            />
           ) : (
             <div className="success" style={{ borderColor: "var(--line-2)", background: "var(--surface)" }}>
               <h2>Registration is closed</h2>

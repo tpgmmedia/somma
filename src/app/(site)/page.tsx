@@ -24,12 +24,12 @@ export default async function HomePage() {
         <div className="wrap">
           <div className="hero-inner">
             <div className="eyebrow" data-hero-fade>{SITE.name}</div>
-            <h1>
-              God does not
+            <h1 className="long">
+              You are called by grace,
               <br />
-              send the called,
+              but training prepares you
               <br />
-              <span className="accent">but the trained.</span>
+              <span className="accent">for fruitful service.</span>
             </h1>
             <p className="hero-sub" data-hero-fade>
               An apostolic and prophetic academy equipping an elite army of Spirit-filled non-conformists for the advancement of the Kingdom.

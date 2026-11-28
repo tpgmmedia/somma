@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { StatusSelect } from "@/components/admin/status-select";
-import { PageTitle, StatusBadge, fmtDate } from "@/components/admin/ui";
+import { PageTitle, PaymentBadge, StatusBadge, fmtDate } from "@/components/admin/ui";
 import { adminOrNull } from "@/lib/admin";
-import { REGISTRATION_STATUSES } from "@/lib/content";
+import { PAYMENT_STATUSES, REGISTRATION_STATUSES } from "@/lib/content";
 import { db } from "@/lib/db";
-import { STATUS_LABEL, filtersToQuery, filtersToWhere, readFilters } from "@/lib/registrations";
+import { PAYMENT_LABEL, STATUS_LABEL, filtersToQuery, filtersToWhere, readFilters } from "@/lib/registrations";
 
 export const metadata = { title: "Registrations" };
 
@@ -25,7 +25,7 @@ export default async function RegistrationsPage({ searchParams }: Props) {
     db.registration.count({ where: filtersToWhere(filters) }),
     db.programme.findMany({ orderBy: { sortOrder: "asc" }, select: { slug: true, name: true } }),
   ]);
-  const filtered = Boolean(filters.programme || filters.status || filters.q);
+  const filtered = Boolean(filters.programme || filters.status || filters.payment || filters.q);
 
   const control = "rounded-lg border border-line-2 bg-bg px-3 py-2.5 text-sm text-fg focus:border-accent focus:outline-none";
 
@@ -65,6 +65,15 @@ export default async function RegistrationsPage({ searchParams }: Props) {
             ))}
           </select>
         </div>
+        <div className="grid gap-1.5">
+          <label htmlFor="f-payment" className="font-mono text-[11px] uppercase tracking-[0.1em] text-dim">Payment</label>
+          <select id="f-payment" name="payment" defaultValue={filters.payment ?? ""} className={control}>
+            <option value="">Any payment</option>
+            {PAYMENT_STATUSES.map((s) => (
+              <option key={s} value={s}>{PAYMENT_LABEL[s]}</option>
+            ))}
+          </select>
+        </div>
         <button type="submit" className="rounded-full border border-line-2 px-5 py-2.5 text-sm font-semibold hover:border-fg">
           Apply
         </button>
@@ -81,12 +90,13 @@ export default async function RegistrationsPage({ searchParams }: Props) {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
-          <table className="w-full min-w-[860px] text-left text-sm">
+          <table className="w-full min-w-[1040px] text-left text-sm">
             <thead className="border-b border-line font-mono text-[11px] uppercase tracking-[0.1em] text-dim">
               <tr>
                 <th className="px-5 py-3 font-medium">Person</th>
                 <th className="px-5 py-3 font-medium">Programme</th>
                 <th className="px-5 py-3 font-medium">From</th>
+                <th className="px-5 py-3 font-medium">Payment</th>
                 <th className="px-5 py-3 font-medium">Submitted</th>
                 <th className="px-5 py-3 font-medium">Status</th>
               </tr>
@@ -109,6 +119,11 @@ export default async function RegistrationsPage({ searchParams }: Props) {
                   <td className="px-5 py-4 text-muted">
                     <div>{r.country ?? "Not given"}</div>
                     {r.church && <div className="text-dim">{r.church}</div>}
+                  </td>
+                  <td className="px-5 py-4">
+                    <PaymentBadge status={r.paymentStatus} amountKobo={r.amountKobo} currency={r.currency} />
+                    {r.paymentStatus === "PAID" && r.paidAt && <div className="mt-1.5 font-mono text-[11px] text-dim">{fmtDate(r.paidAt)}{r.paymentChannel ? ` · ${r.paymentChannel}` : ""}</div>}
+                    {r.paymentReference && <div className="mt-1 max-w-[180px] truncate font-mono text-[10px] text-dim" title={r.paymentReference}>{r.paymentReference}</div>}
                   </td>
                   <td className="px-5 py-4 font-mono text-xs whitespace-nowrap text-dim">{fmtDate(r.createdAt)}</td>
                   <td className="px-5 py-4">

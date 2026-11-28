@@ -8,14 +8,14 @@ export function AdminClerk({ children }: { children: React.ReactNode }) {
       signUpUrl="/sign-up"
       appearance={{
         variables: {
-          colorPrimary: "#e8a63a",
-          colorPrimaryForeground: "#140e03",
-          colorBackground: "#141b16",
-          colorForeground: "#e8ebe2",
-          colorMutedForeground: "#9ba59c",
-          colorInput: "#0b0f0d",
-          colorInputForeground: "#e8ebe2",
-          colorNeutral: "#e8ebe2",
+          colorPrimary: "#d42b2f",
+          colorPrimaryForeground: "#fff6e6",
+          colorBackground: "#1d2416",
+          colorForeground: "#f3f0d2",
+          colorMutedForeground: "#b3b495",
+          colorInput: "#131810",
+          colorInputForeground: "#f3f0d2",
+          colorNeutral: "#f3f0d2",
           borderRadius: "0.7rem",
         },
       }}

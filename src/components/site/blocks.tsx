@@ -50,6 +50,55 @@ export function ProgrammeCard({ p, seed }: { p: ProgrammeView; seed: number }) {
   );
 }
 
+/** Header for inner pages: live topographic map, breadcrumb, two-line title, subtext. */
+export function PageHero({
+  crumb,
+  title,
+  accent,
+  sub,
+  seed,
+  compact = false,
+  children,
+}: {
+  crumb?: { href: string; label: string };
+  title: string;
+  accent: string;
+  sub?: string;
+  seed: number;
+  compact?: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <section className={`hero page-hero${compact ? " page-hero-compact" : ""}`} data-hero>
+      <TopoCanvas variant="hero" seed={seed} className="hero-map" />
+      <div className="wrap">
+        <div className="hero-inner">
+          {crumb ? (
+            <div className="crumbs" data-hero-fade>
+              <Link href={crumb.href}>{crumb.label}</Link>
+              <span>/</span>
+              <span>
+                {title} {accent}
+              </span>
+            </div>
+          ) : null}
+          <h1>
+            {title}
+            <br />
+            <span className="accent">{accent}</span>
+          </h1>
+          {sub && (
+            <p className="hero-sub" data-hero-fade>
+              {sub}
+            </p>
+          )}
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 type CtaAction = { href: string; label: string; primary?: boolean };
 
 export function CtaBand({ title, body, actions }: { title: string; body: string; actions: CtaAction[] }) {

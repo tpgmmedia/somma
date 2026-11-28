@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
-import { REGISTRATION_STATUSES } from "@/lib/content";
+import { MESSAGE_STATUSES, REGISTRATION_STATUSES } from "@/lib/content";
+import { CURRENCIES } from "@/lib/money";
 import { db } from "@/lib/db";
 
 export async function updateRegistrationStatus(formData: FormData) {
@@ -26,6 +27,12 @@ const programmeSchema = z.object({
   schedule: z.string().trim().min(2).max(80),
   registrationNote: z.string().trim().min(2, "Say when registration opens.").max(140),
   registrationOpen: z.boolean(),
+  fee: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, "Enter the fee as a number, e.g. 5000 (use 0 for free).")
+    .transform((v) => Math.round(Number(v) * 100)),
+  currency: z.enum(CURRENCIES),
 });
 
 export async function updateProgramme(_prev: ProgrammeFormState, formData: FormData): Promise<ProgrammeFormState> {
@@ -40,11 +47,21 @@ export async function updateProgramme(_prev: ProgrammeFormState, formData: FormD
     schedule: formData.get("schedule"),
     registrationNote: formData.get("registrationNote"),
     registrationOpen: formData.get("registrationOpen") === "on",
+    fee: String(formData.get("fee") ?? "0").replace(/,/g, ""),
+    currency: formData.get("currency"),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the fields." };
 
-  const { id, ...data } = parsed.data;
-  await db.programme.update({ where: { id }, data });
+  const { id, fee, ...rest } = parsed.data;
+  await db.programme.update({ where: { id }, data: { ...rest, feeKobo: fee } });
   revalidatePath("/", "layout");
   return { ok: true, message: "Saved. The public site now shows these details." };
+}
+
+export async function updateMessageStatus(formData: FormData) {
+  await requireAdmin();
+  const id = z.string().min(1).parse(formData.get("id"));
+  const status = z.enum(MESSAGE_STATUSES).parse(formData.get("status"));
+  await db.contactMessage.update({ where: { id }, data: { status } });
+  revalidatePath("/admin", "layout");
 }

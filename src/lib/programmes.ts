@@ -13,6 +13,8 @@ const toView = (p: Row): ProgrammeView => ({
   schedule: p.schedule,
   registrationOpen: p.registrationOpen,
   registrationNote: p.registrationNote,
+  feeKobo: p.feeKobo,
+  currency: p.currency,
   sortOrder: p.sortOrder,
 });
 

@@ -23,6 +23,8 @@ model Programme {
   schedule         String // e.g. "March to April"
   registrationOpen Boolean        @default(false)
   registrationNote String // shown when registration is closed
+  feeKobo          Int            @default(0) // registration fee in kobo (1/100 of the currency unit); 0 = free
+  currency         String         @default("NGN")
   sortOrder        Int            @default(0)
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
@@ -41,11 +43,35 @@ model Registration {
   motivation  String?   @db.Text
   // PENDING | ACCEPTED | WAITLISTED | DECLINED
   status      String    @default("PENDING")
+  // NOT_REQUIRED | UNPAID | PAID
+  paymentStatus    String    @default("NOT_REQUIRED")
+  amountKobo       Int       @default(0)
+  currency         String    @default("NGN")
+  paymentReference String? // Flutterwave tx_ref (unique by construction: registration id + timestamp)
+  paymentTransactionId String? // Flutterwave transaction id
+  paymentChannel   String?
+  paidAt           DateTime?
   adminNote   String?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   @@unique([programmeId, email])
   @@index([programmeId, status])
+  @@index([paymentStatus])
+  @@index([paymentReference])
   @@index([createdAt])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  subject   String
+  message   String   @db.Text
+  // NEW | READ | ARCHIVED
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
 }

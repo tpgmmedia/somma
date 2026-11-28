@@ -6,11 +6,27 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { getLenis } from "@/lib/motion/lenis";
 
+// Desktop bar (Home is the logo).
 const LINKS = [
-  { href: "/", label: "Home" },
-  { href: "/programmes/basic-ministry-school", label: "Basic Ministry School" },
-  { href: "/programmes/school-of-apologetics", label: "School of Apologetics" },
+  { href: "/about", label: "About" },
+  { href: "/programmes", label: "Programmes" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
 ];
+
+// Full-screen menu on smaller screens.
+const MENU = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/programmes", label: "Programmes" },
+  { href: "/programmes/basic-ministry-school", label: "Basic Ministry School", sub: true },
+  { href: "/programmes/school-of-apologetics", label: "School of Apologetics", sub: true },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
+  { href: "/register", label: "Register" },
+];
+
+const isActive = (pathname: string, href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
 export function Nav() {
   const pathname = usePathname();
@@ -78,12 +94,14 @@ export function Nav() {
       <header className="nav" ref={navRef}>
         <div className="wrap">
           <Link className="brand" href="/" aria-label="SOMMA home">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/somma-mark.png" alt="" width={36} height={36} />
             <b>SOMMA</b>
             <span>Special Ops Ministry and Missions Academy</span>
           </Link>
           <nav className="nav-links" aria-label="Main">
             {LINKS.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
+              <Link key={l.href} href={l.href} aria-current={isActive(pathname, l.href) ? "page" : undefined}>
                 {l.label}
               </Link>
             ))}
@@ -107,8 +125,8 @@ export function Nav() {
 
       <div className="menu" id="site-menu" ref={menuRef} inert={!open}>
         <ul>
-          {[...LINKS, { href: "/register", label: "Register" }].map((l) => (
-            <li key={l.href}>
+          {MENU.map((l) => (
+            <li key={l.href} className={"sub" in l && l.sub ? "sub" : undefined}>
               <Link href={l.href} aria-current={pathname === l.href ? "page" : undefined}>
                 <span>{l.label}</span>
                 <small className="ico" aria-hidden="true">north_east</small>

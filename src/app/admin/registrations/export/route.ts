@@ -22,8 +22,14 @@ export async function GET(req: Request) {
     include: { programme: { select: { name: true } } },
   });
 
-  const header = ["Submitted", "Programme", "Full name", "Email", "Phone", "Country", "Church or ministry", "Why they want to join", "Status"];
-  const lines = [header, ...rows.map((r) => [r.createdAt, r.programme.name, r.fullName, r.email, r.phone, r.country, r.church, r.motivation, r.status])];
+  const header = ["Submitted", "Programme", "Full name", "Email", "Phone", "Country", "Church or ministry", "Why they want to join", "Status", "Payment", "Amount", "Currency", "Payment reference", "Flutterwave transaction", "Paid at"];
+  const lines = [
+    header,
+    ...rows.map((r) => [
+      r.createdAt, r.programme.name, r.fullName, r.email, r.phone, r.country, r.church, r.motivation, r.status,
+      r.paymentStatus, r.amountKobo / 100, r.currency, r.paymentReference, r.paymentTransactionId, r.paidAt,
+    ]),
+  ];
   const csv = lines.map((l) => l.map(cell).join(",")).join("\r\n");
   const date = new Date().toISOString().slice(0, 10);
 

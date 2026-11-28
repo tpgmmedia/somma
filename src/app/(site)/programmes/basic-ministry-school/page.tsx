@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CtaBand, StatusPill } from "@/components/site/blocks";
 import { TopoCanvas } from "@/components/site/topo-canvas";
 import { BMC } from "@/lib/content";
+import { formatMoney } from "@/lib/money";
 import { getProgramme } from "@/lib/programmes";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export default async function BasicMinistrySchoolPage() {
         <div className="wrap">
           <div className="hero-inner">
             <div className="crumbs" data-hero-fade>
-              <Link href="/#programmes">Programmes</Link>
+              <Link href="/programmes">Programmes</Link>
               <span>/</span>
               <span>{p.name}</span>
             </div>
@@ -41,7 +42,7 @@ export default async function BasicMinistrySchoolPage() {
               )}
             </div>
           </div>
-          <dl className="facts" data-hero-fade>
+          <dl className="facts" data-hero-fade style={{ "--cols": p.feeKobo > 0 ? 4 : 3 } as React.CSSProperties}>
             <div className="fact">
               <dt>Duration</dt>
               <dd>
@@ -63,6 +64,15 @@ export default async function BasicMinistrySchoolPage() {
                 <small>{p.tagline}</small>
               </dd>
             </div>
+            {p.feeKobo > 0 && (
+              <div className="fact">
+                <dt>Registration fee</dt>
+                <dd>
+                  {formatMoney(p.feeKobo, p.currency)}
+                  <small>Paid online when you register</small>
+                </dd>
+              </div>
+            )}
           </dl>
         </div>
       </section>

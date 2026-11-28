@@ -14,13 +14,13 @@ export const metadata: Metadata = {
   openGraph: { title: `${SITE.short} | ${SITE.name}`, description: SITE.description, type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#0b0f0d", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#131810", viewportFit: "cover" };
 
 // Runs before paint: marks JS as available and decides whether to play the
 // one-time intro. If the motion engine never starts, it un-hides the page.
 const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{var p=location.pathname;if(!sessionStorage.getItem('somma-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/(admin|sign-)/.test(p))d.classList.add('intro')}catch(e){}setTimeout(function(){if(!window.__sommaReady)d.classList.remove('js','intro')},5000)})();`;
 
-const ICONS = "arrow_forward,check,close,dashboard,download,event,groups,how_to_reg,north_east,school";
+const ICONS = "arrow_forward,check,close,dashboard,download,event,groups,how_to_reg,inbox,mail,north_east,school";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

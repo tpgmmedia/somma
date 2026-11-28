@@ -2,12 +2,16 @@
 
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { formatMoney } from "@/lib/money";
+import { paymentsEnabled, startPayment } from "@/lib/flutterwave";
 
 export type RegisterState = {
-  status: "idle" | "success" | "error";
+  status: "idle" | "success" | "error" | "redirect";
   message?: string;
+  url?: string;
   fieldErrors?: Partial<Record<Field, string>>;
   values?: Partial<Record<Field, string>>;
 };
@@ -50,10 +54,7 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
   const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     const fieldErrors: RegisterState["fieldErrors"] = {};
-    for (const issue of parsed.error.issues) {
-      const key = String(issue.path[0]) as Field;
-      fieldErrors[key] ??= issue.message;
-    }
+    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0]) as Field] ??= issue.message;
     return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values };
   }
   const data = parsed.data;
@@ -64,18 +65,35 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
     return { status: "error", message: `Registration for ${programme.name} is closed. ${programme.registrationNote}.`, values };
   }
 
+  const fee = programme.feeKobo;
+  const feeText = formatMoney(fee, programme.currency);
+
+  // One registration per person per programme. If they registered before but
+  // never paid, send them back to payment instead of turning them away.
+  let reg = await db.registration.findUnique({ where: { programmeId_email: { programmeId: programme.id, email: data.email } } });
+  if (reg && (reg.paymentStatus === "PAID" || fee === 0)) {
+    return { status: "error", message: `${data.email} is already registered for ${programme.name}.`, values };
+  }
+
   try {
-    await db.registration.create({
-      data: {
-        programmeId: programme.id,
-        fullName: data.fullName,
-        email: data.email,
-        phone: data.phone,
-        country: data.country,
-        church: data.church,
-        motivation: data.motivation,
-      },
-    });
+    if (!reg) {
+      reg = await db.registration.create({
+        data: {
+          programmeId: programme.id,
+          fullName: data.fullName,
+          email: data.email,
+          phone: data.phone,
+          country: data.country,
+          church: data.church,
+          motivation: data.motivation,
+          amountKobo: fee,
+          currency: programme.currency,
+          paymentStatus: fee > 0 ? "UNPAID" : "NOT_REQUIRED",
+        },
+      });
+    } else {
+      reg = await db.registration.update({ where: { id: reg.id }, data: { amountKobo: fee, currency: programme.currency } });
+    }
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       return { status: "error", message: `${data.email} is already registered for ${programme.name}.`, values };
@@ -83,10 +101,36 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
     console.error("[register] failed", err);
     return { status: "error", message: "We could not save your registration just now. Please try again in a moment.", values };
   }
-
   revalidatePath("/admin", "layout");
-  return {
-    status: "success",
-    message: `You are registered for ${programme.name}. The SOMMA team will contact you at ${data.email} with the next steps.`,
-  };
+
+  if (fee === 0) {
+    return { status: "success", message: `You are registered for ${programme.name}. The SOMMA team will contact you at ${data.email} with the next steps.` };
+  }
+
+  if (!paymentsEnabled()) {
+    return {
+      status: "success",
+      message: `Your place in ${programme.name} is reserved. The registration fee is ${feeText}; the SOMMA team will contact you at ${data.email} about payment.`,
+    };
+  }
+
+  try {
+    const url = await startPayment(reg, { slug: programme.slug, name: programme.name });
+    return { status: "redirect", url, message: `Taking you to secure payment of ${feeText}…` };
+  } catch (err) {
+    console.error("[register] payment start failed", err);
+    return {
+      status: "success",
+      message: `Your place in ${programme.name} is saved, but we could not open the payment page just now. The SOMMA team will contact you at ${data.email} about the ${feeText} fee.`,
+    };
+  }
+}
+
+/** "Try payment again" from the payment result page. */
+export async function retryPayment(formData: FormData) {
+  const id = z.string().min(1).parse(formData.get("registrationId"));
+  const reg = await db.registration.findUnique({ where: { id }, include: { programme: { select: { slug: true, name: true } } } });
+  if (!reg || reg.paymentStatus !== "UNPAID" || !paymentsEnabled()) return;
+  const url = await startPayment(reg, reg.programme);
+  redirect(url);
 }

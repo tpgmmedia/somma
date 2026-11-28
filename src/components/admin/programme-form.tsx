@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { updateProgramme, type ProgrammeFormState } from "@/app/admin/actions";
+import { CURRENCIES } from "@/lib/money";
 
 type Programme = {
   id: string;
@@ -14,6 +15,8 @@ type Programme = {
   schedule: string;
   registrationOpen: boolean;
   registrationNote: string;
+  feeKobo: number;
+  currency: string;
 };
 
 const input = "w-full rounded-lg border border-line-2 bg-bg px-3 py-2.5 text-[15px] text-fg focus:border-accent focus:outline-none";
@@ -34,7 +37,7 @@ export function ProgrammeForm({ p }: { p: Programme }) {
           </a>
         </div>
         <label htmlFor={id("open")} className="flex cursor-pointer items-center gap-3 rounded-full border border-line-2 px-4 py-2">
-          <input id={id("open")} type="checkbox" name="registrationOpen" defaultChecked={p.registrationOpen} className="size-4 accent-[#e8a63a]" />
+          <input id={id("open")} type="checkbox" name="registrationOpen" defaultChecked={p.registrationOpen} className="size-4 accent-[#d42b2f]" />
           <span className="text-sm font-medium">Registration open</span>
         </label>
       </div>
@@ -65,6 +68,21 @@ export function ProgrammeForm({ p }: { p: Programme }) {
         <div className="grid gap-1.5">
           <label htmlFor={id("format")} className={label}>Format / venue</label>
           <input id={id("format")} name="format" defaultValue={p.format} className={input} required />
+        </div>
+      </div>
+      <div className="grid gap-4 md:grid-cols-[1fr_160px]">
+        <div className="grid gap-1.5">
+          <label htmlFor={id("fee")} className={label}>Registration fee</label>
+          <input id={id("fee")} name="fee" inputMode="decimal" defaultValue={String(p.feeKobo / 100)} className={input} required />
+          <span className="text-xs text-dim">In full currency units, e.g. 5000 for ₦5,000. Use 0 for a free programme (no payment step).</span>
+        </div>
+        <div className="grid gap-1.5">
+          <label htmlFor={id("currency")} className={label}>Currency</label>
+          <select id={id("currency")} name="currency" defaultValue={p.currency} className={input}>
+            {CURRENCIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
+          </select>
         </div>
       </div>
       <div className="grid gap-1.5">

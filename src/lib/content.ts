@@ -24,6 +24,8 @@ export type ProgrammeView = {
   schedule: string;
   registrationOpen: boolean;
   registrationNote: string;
+  feeKobo: number;
+  currency: string;
   sortOrder: number;
 };
 
@@ -39,19 +41,23 @@ export const DEFAULT_PROGRAMMES: ProgrammeView[] = [
     schedule: "March to April",
     registrationOpen: false,
     registrationNote: "Registration opens February 2027",
+    feeKobo: 0,
+    currency: "NGN",
     sortOrder: 1,
   },
   {
     slug: "school-of-apologetics",
     name: "School of Apologetics",
-    tagline: "Defend your faith with clarity and conviction.",
+    tagline: "A week long training in defence of the faith.",
     summary:
       "A weeklong online training that equips believers to understand, articulate, and defend the Christian faith.",
     format: "Online",
     duration: "One week",
-    schedule: "12 intensive sessions",
+    schedule: "25–30 January 2027",
     registrationOpen: true,
     registrationNote: "Registration opens soon",
+    feeKobo: 500000,
+    currency: "NGN",
     sortOrder: 2,
   },
 ];
@@ -132,6 +138,13 @@ export const APOLOGETICS = {
   ],
   sessions: 12,
   closing: "Enroll and become a confident defender of the faith.",
+  partner: "The Presence Global Missions",
+  // From the School of Apologetics 2027 flyer.
+  facilitators: [
+    { name: "Ayomide Apollos", role: "Host", note: "Defence & Confirmation Conference", photo: "/brand/ayomide-apollos.jpg" },
+    { name: "Livingstone Oluwalola", role: "Convener", note: "", photo: "/brand/livingstone-oluwalola.jpg" },
+    { name: "Oluwaseun Olalekan", role: "Southwest Coordinator", note: "GCM, Nigeria", photo: "" },
+  ],
 };
 
 export const TRAINING_FORMAT = [
@@ -143,3 +156,60 @@ export const TRAINING_FORMAT = [
 
 export const REGISTRATION_STATUSES = ["PENDING", "ACCEPTED", "WAITLISTED", "DECLINED"] as const;
 export type RegistrationStatus = (typeof REGISTRATION_STATUSES)[number];
+
+export const MESSAGE_STATUSES = ["NEW", "READ", "ARCHIVED"] as const;
+export const PAYMENT_STATUSES = ["UNPAID", "PAID", "NOT_REQUIRED"] as const;
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
+export type MessageStatus = (typeof MESSAGE_STATUSES)[number];
+
+export const CONTACT_SUBJECTS = [
+  "General enquiry",
+  "Basic Ministry School",
+  "School of Apologetics",
+  "Registration help",
+  "Partnership",
+  "Something else",
+] as const;
+
+export const ABOUT = {
+  intro:
+    "Special Ops Ministry and Missions Academy (SOMMA) is an apostolic and prophetic academy commissioned to equip an elite army of Spirit-filled non-conformists for the advancement of the Kingdom.",
+  model: {
+    verse: "These be the names of the mighty men whom David had.",
+    ref: "2 Samuel 23:8 (KJV)",
+    body: "Scripture records the mighty men who stood with David, a small company known for what they were trained and trusted to do. SOMMA takes its picture of training from 2 Samuel 23:8–23.",
+  },
+  pillars: [
+    { icon: "school", title: "Taught", body: "A carefully selected faculty of tutors teaches a wide range of subjects." },
+    { icon: "groups", title: "Practised", body: "Classes, tests, a practical project and group work in every school." },
+    { icon: "north_east", title: "Sent", body: "Training for Kingdom missions on earth, not knowledge for its own sake." },
+  ],
+};
+
+/** Every answer comes from the website brief or from programme data edited in /admin. */
+export const FAQ_STATIC = [
+  {
+    q: "What is SOMMA?",
+    a: "Special Ops Ministry and Missions Academy is an apostolic and prophetic academy commissioned to equip an elite army of Spirit-filled non-conformists for the advancement of the Kingdom.",
+  },
+  {
+    q: "Where do classes take place?",
+    a: "Programmes run online. Joining details are shared with registered participants only.",
+  },
+  {
+    q: "Do I have to register?",
+    a: "Yes. Registration is compulsory for every programme.",
+  },
+  {
+    q: "What is expected of participants?",
+    a: "A willingness to learn and to take part in every phase of the school: attending classes, taking tests, the practical project, and group work.",
+  },
+  {
+    q: "What does the School of Apologetics cover?",
+    a: "Five modules across twelve intensive sessions in one week: Foundations of Apologetics; Biblical Foundations and Authority; Philosophical and Intellectual Objections; Worldview Engagement and Interfaith Apologetics; and Practical Apologetics and Gospel Communication.",
+  },
+  {
+    q: "What will I study in the Basic Ministry School?",
+    a: "Your calling, godly character, prayer, ministry, leadership, spiritual gifts and faithful stewardship, along with discipleship, communicating the Gospel and marketplace ministry.",
+  },
+];

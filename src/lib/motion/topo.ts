@@ -20,9 +20,9 @@ type Preset = {
 };
 
 const PRESETS: Record<TopoVariant, Preset> = {
-  hero: { cell: 14, scale: 0.0019, speed: 0.035, color: "232,235,226", a: 0.085, ai: 0.2, pointer: true, grid: true, fps: 40, step: 0.085 },
-  amber: { cell: 16, scale: 0.0032, speed: 0.03, color: "232,166,58", a: 0.13, ai: 0.32, pointer: true, grid: false, fps: 30, step: 0.1 },
-  mute: { cell: 16, scale: 0.0028, speed: 0.02, color: "232,235,226", a: 0.06, ai: 0.14, pointer: false, grid: false, fps: 24, step: 0.1 },
+  hero: { cell: 14, scale: 0.0019, speed: 0.035, color: "243,240,210", a: 0.085, ai: 0.2, pointer: true, grid: true, fps: 40, step: 0.085 },
+  amber: { cell: 16, scale: 0.0032, speed: 0.03, color: "207,168,119", a: 0.13, ai: 0.32, pointer: true, grid: false, fps: 30, step: 0.1 },
+  mute: { cell: 16, scale: 0.0028, speed: 0.02, color: "243,240,210", a: 0.06, ai: 0.14, pointer: false, grid: false, fps: 24, step: 0.1 },
 };
 
 const ROUTE_NAMES = ["Purpose", "Ministry", "Missions"];
@@ -197,7 +197,7 @@ export class Topo {
       ctx.beginPath();
       for (let x = 160; x < this.w; x += 160) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, this.h); }
       for (let y = 160; y < this.h; y += 160) { ctx.moveTo(0, y + 0.5); ctx.lineTo(this.w, y + 0.5); }
-      ctx.strokeStyle = "rgba(232,235,226,.035)";
+      ctx.strokeStyle = "rgba(243,240,210,.035)";
       ctx.lineWidth = 1;
       ctx.stroke();
     }
@@ -247,7 +247,7 @@ export class Topo {
     ctx.save();
     ctx.setLineDash([7, 9]);
     ctx.lineDashOffset = -this.t * 420;
-    ctx.strokeStyle = "rgba(232,166,58,.85)";
+    ctx.strokeStyle = "rgba(212,43,47,.9)";
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(pts[0][0], pts[0][1]);
@@ -267,16 +267,16 @@ export class Topo {
       if (route.p * total < acc - 0.5) return;
       ctx.save();
       ctx.translate(x, y);
-      ctx.strokeStyle = `rgba(232,166,58,${(1 - pulse) * 0.6})`;
+      ctx.strokeStyle = `rgba(212,43,47,${(1 - pulse) * 0.7})`;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.arc(0, 0, 6 + pulse * 22, 0, Math.PI * 2);
       ctx.stroke();
       ctx.rotate(Math.PI / 4);
-      ctx.fillStyle = "#e8a63a";
+      ctx.fillStyle = "#d42b2f";
       ctx.fillRect(-4, -4, 8, 8);
       ctx.restore();
-      ctx.fillStyle = "rgba(232,235,226,.78)";
+      ctx.fillStyle = "rgba(243,240,210,.8)";
       ctx.fillText(`0${i + 1}  ${ROUTE_NAMES[i].toUpperCase()}`, x + 16, y + 4);
     });
   }
