@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand, StatusPill } from "@/components/site/blocks";
+import { EventCard } from "@/components/site/event-card";
 import { TopoCanvas } from "@/components/site/topo-canvas";
 import { YMTS } from "@/lib/content";
+import { getYmtsEvents } from "@/lib/events";
 import { getProgramme } from "@/lib/programmes";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function YoungMinistersTrainingSchoolPage() {
-  const p = await getProgramme(YMTS.slug);
+  const [p, editions] = await Promise.all([getProgramme(YMTS.slug), getYmtsEvents()]);
   const registerHref = `/register?programme=${p.slug}`;
 
   return (
@@ -121,6 +123,41 @@ export default async function YoungMinistersTrainingSchoolPage() {
           </ol>
         </div>
       </section>
+
+      {editions.upcoming.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="wrap">
+            <h2 className="h2" data-lines>
+              Next edition
+            </h2>
+            <div className="events-grid" data-stagger style={{ marginTop: 40 }}>
+              {editions.upcoming.map((e) => (
+                <EventCard key={e.id} e={e} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {editions.past.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }} id="past-editions">
+          <div className="wrap">
+            <div className="section-head">
+              <h2 className="h2" data-lines>
+                Past editions
+              </h2>
+              <p className="lede" data-fade>
+                A new subject every month, taught live on the YMTS Telegram channel.
+              </p>
+            </div>
+            <div className="events-grid compact" data-stagger style={{ marginTop: 40 }}>
+              {editions.past.map((e) => (
+                <EventCard key={e.id} e={e} past />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="wrap">

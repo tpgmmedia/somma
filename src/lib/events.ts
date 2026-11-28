@@ -109,6 +109,30 @@ export async function getPublishedEvents() {
   }
 }
 
+/**
+ * Published YMTS editions: events whose link starts with "ymts-" or whose
+ * title or tagline names the Young Ministers Training School.
+ */
+export async function getYmtsEvents() {
+  try {
+    const events = await db.event.findMany({
+      where: {
+        published: true,
+        OR: [
+          { slug: { startsWith: "ymts-" } },
+          { tagline: { contains: "Young Ministers Training School", mode: "insensitive" } },
+          { title: { contains: "YMTS", mode: "insensitive" } },
+        ],
+      },
+      orderBy: { startsAt: "asc" },
+    });
+    return { upcoming: events.filter((e) => !isPast(e)), past: events.filter(isPast).reverse() };
+  } catch (err) {
+    console.error("[events] database unavailable", err);
+    return { upcoming: [], past: [] };
+  }
+}
+
 export async function getEventBySlug(slug: string) {
   return db.event.findUnique({
     where: { slug },
