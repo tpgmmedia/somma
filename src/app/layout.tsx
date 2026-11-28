@@ -8,7 +8,12 @@ const stencil = Big_Shoulders_Stencil({ subsets: ["latin"], variable: "--nf-sten
 const geist = Geist({ subsets: ["latin"], variable: "--nf-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--nf-geist-mono", display: "swap" });
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: { default: `${SITE.short} | ${SITE.name}`, template: `%s | ${SITE.short}` },
   description: SITE.description,
   openGraph: { title: `${SITE.short} | ${SITE.name}`, description: SITE.description, type: "website" },
@@ -20,7 +25,7 @@ export const viewport: Viewport = { themeColor: "#131810", viewportFit: "cover" 
 // one-time intro. If the motion engine never starts, it un-hides the page.
 const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{var p=location.pathname;if(!sessionStorage.getItem('somma-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/(admin|sign-)/.test(p))d.classList.add('intro')}catch(e){}setTimeout(function(){if(!window.__sommaReady)d.classList.remove('js','intro')},5000)})();`;
 
-const ICONS = "arrow_forward,check,close,dashboard,download,event,groups,how_to_reg,inbox,mail,north_east,school";
+const ICONS = "add,arrow_forward,calendar_month,check,close,content_copy,dashboard,download,edit,event,groups,how_to_reg,inbox,link,mail,north_east,school,visibility";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

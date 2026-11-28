@@ -115,7 +115,17 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
   }
 
   try {
-    const url = await startPayment(reg, { slug: programme.slug, name: programme.name });
+    const url = await startPayment({
+      kind: "programme",
+      id: reg.id,
+      email: reg.email,
+      fullName: reg.fullName,
+      phone: reg.phone,
+      amountKobo: reg.amountKobo,
+      currency: reg.currency,
+      title: programme.name,
+      slug: programme.slug,
+    });
     return { status: "redirect", url, message: `Taking you to secure payment of ${feeText}…` };
   } catch (err) {
     console.error("[register] payment start failed", err);
@@ -126,11 +136,20 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
   }
 }
 
-/** "Try payment again" from the payment result page. */
+/** "Try payment again" from the payment result page (programmes and events). */
 export async function retryPayment(formData: FormData) {
   const id = z.string().min(1).parse(formData.get("registrationId"));
-  const reg = await db.registration.findUnique({ where: { id }, include: { programme: { select: { slug: true, name: true } } } });
-  if (!reg || reg.paymentStatus !== "UNPAID" || !paymentsEnabled()) return;
-  const url = await startPayment(reg, reg.programme);
+  const kind = formData.get("kind") === "event" ? "event" : "programme";
+  if (!paymentsEnabled()) return;
+  let url: string | null = null;
+  if (kind === "event") {
+    const reg = await db.eventRegistration.findUnique({ where: { id }, include: { event: { select: { slug: true, title: true } } } });
+    if (!reg || reg.paymentStatus !== "UNPAID") return;
+    url = await startPayment({ kind, id: reg.id, email: reg.email, fullName: reg.fullName, phone: reg.phone, amountKobo: reg.amountKobo, currency: reg.currency, title: reg.event.title, slug: reg.event.slug });
+  } else {
+    const reg = await db.registration.findUnique({ where: { id }, include: { programme: { select: { slug: true, name: true } } } });
+    if (!reg || reg.paymentStatus !== "UNPAID") return;
+    url = await startPayment({ kind, id: reg.id, email: reg.email, fullName: reg.fullName, phone: reg.phone, amountKobo: reg.amountKobo, currency: reg.currency, title: reg.programme.name, slug: reg.programme.slug });
+  }
   redirect(url);
 }

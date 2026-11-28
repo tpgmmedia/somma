@@ -75,3 +75,54 @@ model ContactMessage {
 
   @@index([status, createdAt])
 }
+
+model Event {
+  id               String              @id @default(cuid())
+  slug             String              @unique
+  title            String
+  tagline          String              @default("")
+  description      String              @db.Text
+  startsAt         DateTime
+  endsAt           DateTime?
+  timezone         String              @default("Africa/Lagos")
+  location         String              @default("Online")
+  joinDetails      String?             @db.Text // only shown to registered attendees
+  coverImage       String? // storage key in Neon storage, or a full URL
+  feeKobo          Int                 @default(0)
+  currency         String              @default("NGN")
+  capacity         Int?
+  registrationOpen Boolean             @default(true)
+  published        Boolean             @default(false)
+  speakers         Json                @default("[]") // [{ name, role }]
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  registrations    EventRegistration[]
+
+  @@index([published, startsAt])
+}
+
+model EventRegistration {
+  id                   String    @id @default(cuid())
+  event                Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  eventId              String
+  fullName             String
+  email                String
+  phone                String?
+  church               String?
+  // CONFIRMED | CANCELLED
+  status               String    @default("CONFIRMED")
+  // NOT_REQUIRED | UNPAID | PAID
+  paymentStatus        String    @default("NOT_REQUIRED")
+  amountKobo           Int       @default(0)
+  currency             String    @default("NGN")
+  paymentReference     String?
+  paymentTransactionId String?
+  paymentChannel       String?
+  paidAt               DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  @@unique([eventId, email])
+  @@index([paymentReference])
+  @@index([eventId, paymentStatus])
+}

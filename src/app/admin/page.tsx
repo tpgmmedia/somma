@@ -10,7 +10,7 @@ export default async function AdminDashboard() {
   if (!(await adminOrNull())) return null;
 
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-  const [total, pending, lastWeek, programmes, recent, paidByCurrency, unpaid, unread] = await Promise.all([
+  const [total, pending, lastWeek, programmes, recent, paidByCurrency, unpaid, unread, upcomingEvents] = await Promise.all([
     db.registration.count(),
     db.registration.count({ where: { status: "PENDING" } }),
     db.registration.count({ where: { createdAt: { gte: weekAgo } } }),
@@ -19,6 +19,7 @@ export default async function AdminDashboard() {
     db.registration.groupBy({ by: ["currency"], where: { paymentStatus: "PAID" }, _sum: { amountKobo: true } }),
     db.registration.count({ where: { paymentStatus: "UNPAID" } }),
     db.contactMessage.count({ where: { status: "NEW" } }),
+    db.event.count({ where: { startsAt: { gte: new Date() } } }),
   ]);
   const collected = paidByCurrency.length
     ? paidByCurrency.map((g) => formatMoney(g._sum.amountKobo ?? 0, g.currency)).join(" + ")
@@ -31,6 +32,7 @@ export default async function AdminDashboard() {
     { label: "Awaiting payment", value: unpaid, href: "/admin/registrations?payment=UNPAID" },
     { label: "Last 7 days", value: lastWeek, href: "/admin/registrations" },
     { label: "Unread messages", value: unread, href: "/admin/messages", accent: unread > 0 },
+    { label: "Upcoming events", value: upcomingEvents, href: "/admin/events" },
   ];
 
   return (

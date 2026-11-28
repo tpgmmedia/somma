@@ -2,13 +2,15 @@ import Link from "next/link";
 import { CtaBand, Marquee, ProgrammeCard } from "@/components/site/blocks";
 import { TopoCanvas } from "@/components/site/topo-canvas";
 import { SITE, TRAINING_FORMAT } from "@/lib/content";
+import { EventCard } from "@/components/site/event-card";
+import { getPublishedEvents } from "@/lib/events";
 import { getProgrammes } from "@/lib/programmes";
 
 // Programme status is edited in /admin, so always render fresh.
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const programmes = await getProgrammes();
+  const [programmes, { upcoming }] = await Promise.all([getProgrammes(), getPublishedEvents()]);
   const [classes, tests, project, group] = TRAINING_FORMAT;
 
   return (
@@ -112,6 +114,26 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {upcoming.length > 0 && (
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="wrap">
+            <div className="programs-head">
+              <h2 className="h2" data-lines>
+                Upcoming events
+              </h2>
+              <Link className="program-link" href="/events">
+                All events <span className="ico" aria-hidden="true">arrow_forward</span>
+              </Link>
+            </div>
+            <div className="events-grid" data-programs>
+              {upcoming.slice(0, 3).map((e) => (
+                <EventCard key={e.id} e={e} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <Marquee words={["Purpose", "Ministry", "Missions", "Apologetics"]} />
 

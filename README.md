@@ -2,8 +2,9 @@
 
 Public website and admin for the **Special Ops Ministry and Missions Academy**.
 
-- **Public site:** Home, Basic Ministry School, School of Apologetics, Register
-- **Admin (`/admin`):** dashboard, registrations (filter, change status, export CSV), programmes (open or close registration, edit details)
+- **Public site:** Home, About, Programmes (Basic Ministry School, School of Apologetics), Events, Register, FAQ, Contact, Privacy
+- **Payments:** registration fees through Flutterwave, verified on the server and by webhook
+- **Admin (`/admin`):** dashboard, events (create, flyer upload, publish, copy link, attendees), registrations (payments, filters, CSV), messages inbox, programmes (fees, dates, open or close registration)
 
 ## Stack
 
@@ -49,10 +50,22 @@ docker run -d --name somma-pg-dev -e POSTGRES_USER=somma -e POSTGRES_PASSWORD=so
 - **Production:** create an app at [dashboard.clerk.com](https://dashboard.clerk.com), then set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY`.
 - **Who can open `/admin`:** set `ADMIN_EMAILS` to a comma-separated list of staff emails. While it is empty in development, any signed-in user gets in (a yellow banner says so). In production an empty list lets nobody in.
 
+### Payments: Flutterwave
+
+1. In the Flutterwave dashboard open **Settings > API keys** and copy the secret key into `.env.local` as `FLW_SECRET_KEY` (test key first: `FLWSECK_TEST-...`).
+2. Under **Settings > Webhooks** set the URL to `https://<your-domain>/api/flutterwave/webhook`, choose any long random **secret hash**, and put the same value in `FLW_SECRET_HASH`.
+3. Set each programme's fee in `/admin/programmes` and each event's fee in its editor. A fee of 0 means no payment step.
+
+Without `FLW_SECRET_KEY`, registrations are still saved and marked Unpaid, and the page tells people the team will contact them about payment.
+
+### Events and flyer storage (Neon)
+
+Event flyers upload to the Neon storage bucket `public-bucket` using the `AWS_*` values already in `.env.local` and are served from `/media/...`. In the admin: **Events > New event**, fill it in, upload the flyer, **Publish**, then **Copy link** to share it. Drafts can be checked with the **Preview** link before publishing.
+
 ## Deploy (Vercel)
 
 1. Push this folder to a Git repository and import it in Vercel.
-2. Add the environment variables from `.env.example` (Neon pooled + direct URLs, Clerk production keys, `ADMIN_EMAILS`).
+2. Add the environment variables from `.env.local` / `.env.example`: the Neon database URLs (`DATABASE_URL_POOLER` and the unpooled one, or `DATABASE_URL` and `DIRECT_URL`), the Neon storage `AWS_*` values, Clerk production keys, `ADMIN_EMAILS`, `FLW_SECRET_KEY`, `FLW_SECRET_HASH` and `NEXT_PUBLIC_SITE_URL`.
 3. Vercel runs `npm run build`, which also generates the Prisma client.
 4. Run `npm run setup` once against the production database (locally, with the production `DIRECT_URL` and `DATABASE_URL` in your shell).
 

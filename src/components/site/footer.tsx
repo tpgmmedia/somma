@@ -26,6 +26,7 @@ export function Footer() {
             <h4>Academy</h4>
             <ul>
               <li><Link href="/about">About</Link></li>
+              <li><Link href="/events">Events</Link></li>
               <li><Link href="/faq">FAQ</Link></li>
               <li><Link href="/contact">Contact</Link></li>
             </ul>
