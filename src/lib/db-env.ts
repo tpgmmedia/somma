@@ -16,7 +16,7 @@ const toDirect = (url: string) => {
 
 export function resolveDatabaseEnv(env: NodeJS.ProcessEnv = process.env) {
   const pooled = env.DATABASE_URL || env.DATABASE_URL_POOLER;
-  const unpooled = env.DIRECT_URL || env.DATABASE_URL_UNPOOLER || env.DATABSE_URL_UNPOOLER || pooled;
+  const unpooled = env.DIRECT_URL || env.DATABASE_URL_UNPOOLED || env.DATABASE_URL_UNPOOLER || env.DATABSE_URL_UNPOOLER || pooled;
   if (pooled && !env.DATABASE_URL) env.DATABASE_URL = pooled;
   if (unpooled && !env.DIRECT_URL) env.DIRECT_URL = toDirect(unpooled);
 }
