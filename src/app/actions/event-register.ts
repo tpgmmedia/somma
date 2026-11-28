@@ -2,8 +2,10 @@
 
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { sendRegistrationConfirmation } from "@/lib/notify";
 import { isPast, seatHoldersWhere, seatsLeft } from "@/lib/events";
 import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
 import { paymentsEnabled, startPayment } from "@/lib/flutterwave";
@@ -87,6 +89,8 @@ export async function registerForEvent(_prev: EventRegisterState, formData: Form
   revalidatePath(`/events/${event.slug}`);
 
   if (fee === 0) {
+    const regId = reg.id;
+    after(() => sendRegistrationConfirmation("event", regId));
     return { status: "success", message: `You are registered for ${event.title}. The SOMMA team will keep in touch at ${data.email}.`, joinDetails: event.joinDetails };
   }
   const feeText = formatMoney(fee, event.currency);

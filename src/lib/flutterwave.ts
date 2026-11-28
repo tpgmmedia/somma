@@ -1,6 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { db } from "@/lib/db";
+import { sendRegistrationConfirmation } from "@/lib/notify";
 import { flutterwaveConfig } from "@/lib/settings";
 
 /**
@@ -101,8 +103,15 @@ export async function applyTransaction(tx: FlwTransaction) {
     paymentTransactionId: String(tx.id),
   };
   // Conditional update: two concurrent confirmations cannot both apply.
-  if (found.kind === "event") await db.eventRegistration.updateMany({ where: { id: reg.id, paymentStatus: { not: "PAID" } }, data: { ...data, paymentReference: tx.tx_ref } });
-  else await db.registration.updateMany({ where: { id: reg.id, paymentStatus: { not: "PAID" } }, data: { ...data, paymentReference: tx.tx_ref } });
+  const { count } =
+    found.kind === "event"
+      ? await db.eventRegistration.updateMany({ where: { id: reg.id, paymentStatus: { not: "PAID" } }, data: { ...data, paymentReference: tx.tx_ref } })
+      : await db.registration.updateMany({ where: { id: reg.id, paymentStatus: { not: "PAID" } }, data: { ...data, paymentReference: tx.tx_ref } });
+  // Only the call that marked it paid sends the confirmation email, after the response.
+  if (count === 1) {
+    const kind = found.kind;
+    after(() => sendRegistrationConfirmation(kind, reg.id));
+  }
   return findByReference(tx.tx_ref);
 }
 

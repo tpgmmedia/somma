@@ -32,28 +32,28 @@ model Programme {
 }
 
 model Registration {
-  id          String    @id @default(cuid())
-  programme   Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
-  programmeId String
-  fullName    String
-  email       String
-  phone       String?
-  country     String?
-  church      String?
-  motivation  String?   @db.Text
+  id                   String    @id @default(cuid())
+  programme            Programme @relation(fields: [programmeId], references: [id], onDelete: Cascade)
+  programmeId          String
+  fullName             String
+  email                String
+  phone                String?
+  country              String?
+  church               String?
+  motivation           String?   @db.Text
   // PENDING | ACCEPTED | WAITLISTED | DECLINED
-  status      String    @default("PENDING")
+  status               String    @default("PENDING")
   // NOT_REQUIRED | UNPAID | PAID
-  paymentStatus    String    @default("NOT_REQUIRED")
-  amountKobo       Int       @default(0)
-  currency         String    @default("NGN")
-  paymentReference String?   @unique // Flutterwave tx_ref
+  paymentStatus        String    @default("NOT_REQUIRED")
+  amountKobo           Int       @default(0)
+  currency             String    @default("NGN")
+  paymentReference     String?   @unique // Flutterwave tx_ref
   paymentTransactionId String? // Flutterwave transaction id
-  paymentChannel   String?
-  paidAt           DateTime?
-  adminNote   String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  paymentChannel       String?
+  paidAt               DateTime?
+  adminNote            String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
 
   @@unique([programmeId, email])
   @@index([programmeId, status])
@@ -127,21 +127,21 @@ model EventRegistration {
 
 // Built-in admin login (no third-party auth).
 model AdminUser {
-  id           String         @id @default(cuid())
-  email        String         @unique
-  name         String         @default("")
-  passwordHash String // scrypt$N$r$p$salt$key
-  failedLogins Int            @default(0)
-  lockedUntil  DateTime?
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String         @default("")
+  passwordHash  String // scrypt$N$r$p$salt$key
+  failedLogins  Int            @default(0)
+  lockedUntil   DateTime?
   // Two-step verification (TOTP). Secret is encrypted with APP_SECRET.
   totpSecret    String?
-  totpEnabled   Boolean       @default(false)
+  totpEnabled   Boolean        @default(false)
   totpLastStep  Int? // last accepted 30-second step, blocks code reuse
-  recoveryCodes Json          @default("[]") // SHA-256 hashes of unused one-time codes
-  lastLoginAt  DateTime?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
-  sessions     AdminSession[]
+  recoveryCodes Json           @default("[]") // SHA-256 hashes of unused one-time codes
+  lastLoginAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  sessions      AdminSession[]
 }
 
 model AdminSession {
@@ -173,4 +173,55 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+// Email templates edited in /admin/emails/templates. Code defaults apply until one is saved.
+// key: "programme:<slug>" | "programme:default" | "event:default"
+model EmailTemplate {
+  key       String   @id
+  subject   String
+  body      String   @db.Text
+  fromName  String   @default("")
+  enabled   Boolean  @default(true)
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+// One row per email the site tried to send (confirmations, broadcasts, tests).
+model EmailLog {
+  id                  String   @id @default(cuid())
+  kind                String // CONFIRMATION | BROADCAST | TEST
+  to                  String
+  subject             String
+  status              String // SENT | FAILED
+  providerId          String?
+  error               String?
+  registrationId      String?
+  eventRegistrationId String?
+  broadcastId         String?
+  createdAt           DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([broadcastId])
+  @@index([registrationId, kind])
+  @@index([eventRegistrationId, kind])
+}
+
+// Bulk emails sent from /admin/emails.
+model Broadcast {
+  id            String    @id // client-generated UUID, so a double submit cannot send twice
+  audience      String
+  audienceLabel String
+  subject       String
+  body          String    @db.Text
+  total         Int       @default(0)
+  sent          Int       @default(0)
+  failed        Int       @default(0)
+  status        String    @default("SENDING") // SENDING | DONE | STOPPED
+  note          String?
+  createdBy     String
+  createdAt     DateTime  @default(now())
+  finishedAt    DateTime?
+
+  @@index([createdAt])
 }

@@ -26,7 +26,7 @@ export const viewport: Viewport = { themeColor: "#131810", viewportFit: "cover" 
 // one-time intro. If the motion engine never starts, it un-hides the page.
 const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{var p=location.pathname;if(!sessionStorage.getItem('somma-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!/^\\/(admin|sign-)/.test(p))d.classList.add('intro')}catch(e){}setTimeout(function(){if(!window.__sommaReady)d.classList.remove('js','intro')},5000)})();`;
 
-const ICONS = "add,arrow_forward,calendar_month,check,close,content_copy,dashboard,download,edit,event,groups,how_to_reg,inbox,link,mail,manage_accounts,north_east,school,settings,visibility";
+const ICONS = "add,arrow_forward,calendar_month,check,close,content_copy,dashboard,download,edit,event,groups,how_to_reg,inbox,link,mail,manage_accounts,north_east,school,send,settings,visibility";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;

@@ -4,7 +4,9 @@ import { seal, unseal } from "@/lib/secret-box";
 
 /** Setting keys. Secret ones are encrypted before they are stored. */
 export const FLW = { publicKey: "flutterwave.publicKey", secretKey: "flutterwave.secretKey", secretHash: "flutterwave.secretHash" } as const;
-const SECRET = new Set<string>([FLW.secretKey, FLW.secretHash]);
+/** InboxMail (outgoing email). */
+export const MAIL = { apiKey: "inboxmail.apiKey", from: "inboxmail.from", fromName: "inboxmail.fromName" } as const;
+const SECRET = new Set<string>([FLW.secretKey, FLW.secretHash, MAIL.apiKey]);
 
 /** Reads a setting; null when missing or when it can no longer be decrypted. */
 export async function readSetting(key: string): Promise<string | null> {
@@ -47,5 +49,24 @@ export const flutterwaveConfig = cache(async (): Promise<FlutterwaveConfig> => {
     secretHash: secretHash ?? process.env.FLW_SECRET_HASH ?? null,
     publicKey: publicKey ?? process.env.FLW_PUBLIC_KEY ?? null,
     source: secretKey ? "admin" : process.env.FLW_SECRET_KEY ? "server" : null,
+  };
+});
+
+export type MailConfig = { apiKey: string | null; from: string | null; fromName: string };
+
+/** InboxMail settings saved in the admin. Email is off until a key and a sending address are saved. */
+export const mailConfig = cache(async (): Promise<MailConfig> => {
+  let saved: [string | null, string | null, string | null] = [null, null, null];
+  try {
+    saved = await Promise.all([readSetting(MAIL.apiKey), readSetting(MAIL.from), readSetting(MAIL.fromName)]);
+  } catch (err) {
+    console.error("[settings] could not read email settings", err);
+  }
+  const [apiKey, from, fromName] = saved;
+  // Server environment as a fallback, like the payment keys.
+  return {
+    apiKey: apiKey ?? process.env.INBOXMAIL_API_KEY ?? null,
+    from: from ?? process.env.INBOXMAIL_FROM ?? null,
+    fromName: fromName || process.env.INBOXMAIL_FROM_NAME || "SOMMA",
   };
 });

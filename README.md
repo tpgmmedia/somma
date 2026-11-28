@@ -62,6 +62,19 @@ Sessions last 14 days and are stored hashed in `AdminSession`; signing out or ch
 
 Without `FLW_SECRET_KEY`, registrations are still saved and marked Unpaid, and the page tells people the team will contact them about payment.
 
+### Email: InboxMail
+
+The site sends email through [InboxMail](https://developers.useinbox.email) (`src/lib/mailer.ts`).
+
+1. In InboxMail open **Developer**, switch to **Production** (a Sandbox key captures mail and never delivers it) and create an API key.
+2. In the site admin open **Settings > Email**, paste the key, enter the sending address (an alias that exists in your InboxMail domain, e.g. `admissions@specialopsacademy.org`), save, then **Send me a test email**.
+
+What gets sent:
+
+- **Registration emails** (Admin > Emails > Registration emails): each programme has its own welcome email; one more covers events. Free registrations get it straight away; paid ones when Flutterwave confirms the payment. Each person gets it once. The School of Apologetics text is the one SOMMA supplied.
+- **Bulk email** (Admin > Emails): choose a group (a programme's paid or registered people, or an event's attendees), write, send yourself a test, review, send. Everyone gets their own copy. If InboxMail refuses part-way (plan quota or rate limit), the send stops and **Send to the rest** finishes it later without repeating anyone.
+- Every attempt is listed in the sending log. InboxMail's free plan allows 300 emails a month.
+
 ### Events and flyer storage (Neon)
 
 Event flyers upload to the Neon storage bucket `public-bucket` using the `AWS_*` values already in `.env.local` and are served from `/media/...`. In the admin: **Events > New event**, fill it in, upload the flyer, **Publish**, then **Copy link** to share it. Drafts can be checked with the **Preview** link before publishing.
@@ -100,6 +113,10 @@ src/
     content.ts         all copy from the website brief
     motion/topo.ts     the animated topographic map
     auth.ts            built-in admin login (passwords, sessions)
+    mailer.ts          InboxMail sending and the email layout
+    notify.ts          registration confirmation emails
+    email-templates.ts default email texts and placeholders
+    audience.ts        who a bulk email goes to
     admin.ts           admin access checks
   proxy.ts             sends signed-out visitors of /admin to /admin/login
 prisma/
@@ -131,4 +148,4 @@ All animation lives in `src/components/site/motion-engine.tsx` and is driven by 
 - **Contact details and social links** for the footer (`src/components/site/footer.tsx`).
 - **Dates** for the School of Apologetics (editable in `/admin/programmes`).
 - **Copy review.** Short lines for the training format cards (`TRAINING_FORMAT` in `src/lib/content.ts`) were written to fill the layout; everything else is from the brief.
-- **Emails.** Registrations are saved and visible in the admin; automatic confirmation emails are not set up yet.
+- **Email key.** Registration and bulk emails start once the InboxMail key is saved in Admin > Settings > Email.

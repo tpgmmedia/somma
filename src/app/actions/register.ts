@@ -2,9 +2,11 @@
 
 import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { sendRegistrationConfirmation } from "@/lib/notify";
 import { formatMoney } from "@/lib/money";
 import { paymentsEnabled, startPayment } from "@/lib/flutterwave";
 import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
@@ -106,6 +108,8 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
   revalidatePath("/admin", "layout");
 
   if (fee === 0) {
+    const regId = reg.id;
+    after(() => sendRegistrationConfirmation("programme", regId));
     return { status: "success", message: `You are registered for ${programme.name}. The SOMMA team will contact you at ${data.email} with the next steps.` };
   }
 

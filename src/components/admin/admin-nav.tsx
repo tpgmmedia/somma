@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/admin/events", label: "Events", icon: "event" },
   { href: "/admin/registrations", label: "Registrations", icon: "groups" },
   { href: "/admin/messages", label: "Messages", icon: "inbox" },
+  { href: "/admin/emails", label: "Emails", icon: "send" },
   { href: "/admin/programmes", label: "Programmes", icon: "school" },
   { href: "/admin/team", label: "Team", icon: "manage_accounts" },
   { href: "/admin/settings", label: "Settings", icon: "settings" },
