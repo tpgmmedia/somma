@@ -35,7 +35,6 @@ export function Footer() {
             <h4>More</h4>
             <ul>
               <li><Link href="/privacy">Privacy</Link></li>
-              <li><Link href="/admin" prefetch={false}>Staff sign in</Link></li>
             </ul>
           </div>
         </div>
