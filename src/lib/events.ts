@@ -12,29 +12,23 @@ export const TIMEZONES = [
   "UTC",
 ] as const;
 
-export type Speaker = { name: string; role: string };
+export type Speaker = { name: string; role: string; photo: string | null };
+
+// A speaker photo is an uploaded flyer-store key, a bundled /brand image, or an https URL. Anything else is dropped.
+const PHOTO = /^(events\/[a-z0-9-]{1,100}\/[a-z0-9-]{1,80}\.(jpg|png|webp)|\/brand\/[a-z0-9-]{1,80}\.(jpg|png|webp)|https:\/\/[^\s"'<>]{1,400})$/;
 
 export function parseSpeakers(value: unknown): Speaker[] {
   if (!Array.isArray(value)) return [];
   return value
-    .map((s) => (s && typeof s === "object" ? { name: String((s as Speaker).name ?? "").trim(), role: String((s as Speaker).role ?? "").trim() } : null))
+    .slice(0, 20)
+    .map((s) => {
+      if (!s || typeof s !== "object") return null;
+      const v = s as Partial<Record<keyof Speaker, unknown>>;
+      const photo = typeof v.photo === "string" && PHOTO.test(v.photo) ? v.photo : null;
+      return { name: String(v.name ?? "").trim().slice(0, 80), role: String(v.role ?? "").trim().slice(0, 120), photo };
+    })
     .filter((s): s is Speaker => Boolean(s && s.name));
 }
-
-/** "Name, Role" per line (admin textarea) to speakers. */
-export function speakersFromText(text: string): Speaker[] {
-  return text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .slice(0, 30)
-    .map((l) => {
-      const [name, ...rest] = l.split(/\s*[,|–—-]\s+|\s*,\s*/);
-      return { name: name.trim().slice(0, 80), role: rest.join(", ").trim().slice(0, 120) };
-    })
-    .filter((s) => s.name);
-}
-export const speakersToText = (s: Speaker[]) => s.map((x) => (x.role ? `${x.name}, ${x.role}` : x.name)).join("\n");
 
 export const slugify = (s: string) =>
   s

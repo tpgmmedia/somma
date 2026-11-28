@@ -4,6 +4,8 @@ import { useActionState, useState } from "react";
 import { saveEvent, type EventFormState } from "@/app/admin/events/actions";
 import { CURRENCIES } from "@/lib/money";
 
+export type SpeakerRow = { name: string; role: string; photo: string | null; photoUrl: string | null };
+
 export type EventFormValues = {
   id?: string;
   title: string;
@@ -20,7 +22,7 @@ export type EventFormValues = {
   capacity: string;
   registrationOpen: boolean;
   published: boolean;
-  speakers: string;
+  speakers: SpeakerRow[];
   coverImage: string | null; // display URL
 };
 
@@ -157,10 +159,7 @@ export function EventForm({ v, timezones, storage }: { v: EventFormValues; timez
             <input id="ev-cap" name="capacity" inputMode="numeric" defaultValue={v.capacity} className={input} placeholder="No limit" />
           </div>
         </div>
-        <div className="grid gap-1.5">
-          <label htmlFor="ev-speakers" className={label}>Speakers</label>
-          <textarea id="ev-speakers" name="speakers" defaultValue={v.speakers} rows={4} className={input} placeholder={"One per line: Name, Role\nAyomide Apollos, Host"} />
-        </div>
+        <SpeakersEditor initial={v.speakers} storage={storage} />
         <div className="flex flex-wrap gap-3">
           <label className="flex cursor-pointer items-center gap-3 rounded-full border border-line-2 px-4 py-2">
             <input type="checkbox" name="registrationOpen" defaultChecked={v.registrationOpen} className="size-4 accent-[#d42b2f]" />
@@ -184,5 +183,72 @@ export function EventForm({ v, timezones, storage }: { v: EventFormValues; timez
         )}
       </div>
     </form>
+  );
+}
+
+type Row = SpeakerRow & { uid: number; preview: string | null; remove: boolean };
+
+/** One row per speaker: name, title and an optional photo. */
+function SpeakersEditor({ initial, storage }: { initial: SpeakerRow[]; storage: boolean }) {
+  const [rows, setRows] = useState<Row[]>(() => initial.map((s, i) => ({ ...s, uid: i, preview: s.photoUrl, remove: false })));
+  const [next, setNext] = useState(initial.length);
+  const add = () => {
+    if (rows.length >= 20) return;
+    setRows((r) => [...r, { name: "", role: "", photo: null, photoUrl: null, uid: next, preview: null, remove: false }]);
+    setNext((n) => n + 1);
+  };
+  const update = (uid: number, patch: Partial<Row>) => setRows((r) => r.map((x) => (x.uid === uid ? { ...x, ...patch } : x)));
+
+  return (
+    <div className="grid gap-3">
+      <div className="flex items-center justify-between">
+        <span className={label}>Speakers</span>
+        <button type="button" onClick={add} className="rounded-full border border-line-2 px-4 py-1.5 text-sm font-medium hover:border-fg">+ Add speaker</button>
+      </div>
+      <input type="hidden" name="speaker_count" value={rows.length} />
+      {rows.length === 0 && <p className={help}>No speakers yet. Add the people leading this event.</p>}
+      {rows.map((row, i) => (
+        <div key={row.uid} className="grid gap-3 rounded-xl border border-line-2 bg-bg p-3 md:grid-cols-[72px_1fr_1fr_auto] md:items-center">
+          <div className="grid size-[72px] place-items-center overflow-hidden rounded-full border border-line-2 bg-raise">
+            {row.preview && !row.remove ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={row.preview} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-[10px] text-dim">No photo</span>
+            )}
+          </div>
+          <input name={`speaker_name_${i}`} defaultValue={row.name} placeholder="Name" aria-label={`Speaker ${i + 1} name`} className={input} />
+          <input name={`speaker_role_${i}`} defaultValue={row.role} placeholder="Title, e.g. Provost, SOMMA" aria-label={`Speaker ${i + 1} title`} className={input} />
+          <button type="button" onClick={() => setRows((r) => r.filter((x) => x.uid !== row.uid))} className="justify-self-start rounded-full border border-bad/40 px-3 py-1.5 text-xs font-medium text-bad hover:bg-bad/10">
+            Remove
+          </button>
+          <input type="hidden" name={`speaker_photo_${i}`} value={row.photo ?? ""} />
+          <div className="flex flex-wrap items-center gap-3 md:col-span-4 md:pl-[84px]">
+            {storage ? (
+              <input
+                name={`speaker_file_${i}`}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label={`Speaker ${i + 1} photo`}
+                className="text-xs text-muted file:mr-3 file:rounded-full file:border-0 file:bg-raise file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-fg"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) update(row.uid, { preview: URL.createObjectURL(f), remove: false });
+                }}
+              />
+            ) : (
+              <span className={help}>Photo uploads need Neon storage settings.</span>
+            )}
+            {row.photo && (
+              <label className="flex items-center gap-2 text-xs text-muted">
+                <input type="checkbox" name={`speaker_remove_${i}`} checked={row.remove} onChange={(e) => update(row.uid, { remove: e.target.checked })} className="size-4 accent-[#d42b2f]" />
+                Remove photo
+              </label>
+            )}
+          </div>
+        </div>
+      ))}
+      <p className={help}>Square photos look best (they are shown in a circle). JPG, PNG or WebP, up to 8 MB.</p>
+    </div>
   );
 }

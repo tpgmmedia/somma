@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { TIMEZONES, slugify, speakersFromText, zonedLocalToUtc } from "@/lib/events";
+import { TIMEZONES, parseSpeakers, slugify, zonedLocalToUtc, type Speaker } from "@/lib/events";
 import { CURRENCIES } from "@/lib/money";
 import { storageEnabled, uploadImage } from "@/lib/storage";
 
@@ -35,7 +35,6 @@ const schema = z.object({
     .transform((v) => (v ? Number(v) : null)),
   registrationOpen: z.boolean(),
   published: z.boolean(),
-  speakers: z.string().max(4000).default(""),
   coverUrl: z.string().trim().max(500).optional(),
   removeCover: z.boolean(),
 });
@@ -72,7 +71,6 @@ export async function saveEvent(_prev: EventFormState, fd: FormData): Promise<Ev
     capacity: String(fd.get("capacity") ?? ""),
     registrationOpen: fd.get("registrationOpen") === "on",
     published: fd.get("published") === "on",
-    speakers: fd.get("speakers") ?? "",
     coverUrl: str(fd, "coverUrl"),
     removeCover: fd.get("removeCover") === "on",
   });
@@ -101,6 +99,26 @@ export async function saveEvent(_prev: EventFormState, fd: FormData): Promise<Ev
     }
   }
 
+  // Speakers: one row per person (name, role, optional photo upload).
+  const count = Math.min(Number(fd.get("speaker_count") ?? 0) || 0, 20);
+  const speakers: Speaker[] = [];
+  for (let i = 0; i < count; i++) {
+    const name = str(fd, `speaker_name_${i}`)?.trim().slice(0, 80);
+    if (!name) continue;
+    const role = (str(fd, `speaker_role_${i}`) ?? "").trim().slice(0, 120);
+    let photo = fd.get(`speaker_remove_${i}`) === "on" ? null : (str(fd, `speaker_photo_${i}`) ?? null);
+    const pic = fd.get(`speaker_file_${i}`);
+    if (pic instanceof File && pic.size > 0) {
+      if (!storageEnabled()) return { ok: false, message: "Photo uploads need Neon storage settings." };
+      try {
+        photo = await uploadImage(pic, `events/${slug}`);
+      } catch (err) {
+        return { ok: false, message: `${name}'s photo: ${err instanceof Error ? err.message : "could not be uploaded."}` };
+      }
+    }
+    speakers.push({ name, role, photo });
+  }
+
   const data = {
     title: d.title,
     slug,
@@ -117,7 +135,7 @@ export async function saveEvent(_prev: EventFormState, fd: FormData): Promise<Ev
     capacity: d.capacity,
     registrationOpen: d.registrationOpen,
     published: d.published,
-    speakers: speakersFromText(d.speakers),
+    speakers: parseSpeakers(speakers),
   };
 
   const saved = existing ? await db.event.update({ where: { id: existing.id }, data }) : await db.event.create({ data });

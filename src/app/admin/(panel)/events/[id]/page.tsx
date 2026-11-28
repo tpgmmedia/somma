@@ -6,7 +6,7 @@ import { EventForm } from "@/components/admin/event-form";
 import { PageTitle, PaymentBadge, fmtDate } from "@/components/admin/ui";
 import { adminOrNull } from "@/lib/admin";
 import { db } from "@/lib/db";
-import { TIMEZONES, parseSpeakers, speakersToText, utcToZonedLocal } from "@/lib/events";
+import { TIMEZONES, parseSpeakers, utcToZonedLocal } from "@/lib/events";
 import { formatMoney } from "@/lib/money";
 import { mediaUrl, storageEnabled } from "@/lib/storage";
 
@@ -83,7 +83,7 @@ export default async function ManageEventPage({ params, searchParams }: Props) {
           capacity: e.capacity ? String(e.capacity) : "",
           registrationOpen: e.registrationOpen,
           published: e.published,
-          speakers: speakersToText(parseSpeakers(e.speakers)),
+          speakers: parseSpeakers(e.speakers).map((s) => ({ ...s, photoUrl: mediaUrl(s.photo) })),
           coverImage: mediaUrl(e.coverImage),
         }}
       />

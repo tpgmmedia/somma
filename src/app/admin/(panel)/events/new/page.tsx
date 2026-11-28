@@ -33,7 +33,7 @@ export default async function NewEventPage() {
           capacity: "",
           registrationOpen: true,
           published: false,
-          speakers: "",
+          speakers: [],
           coverImage: null,
         }}
       />

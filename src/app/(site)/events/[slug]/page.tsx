@@ -162,13 +162,18 @@ export default async function EventPage({ params, searchParams }: Props) {
               {speakers.map((s) => (
                 <li key={s.name}>
                   <div className="avatar">
-                    <span aria-hidden="true">
-                      {s.name
-                        .split(/\s+/)
-                        .map((w) => w[0])
-                        .slice(0, 2)
-                        .join("")}
-                    </span>
+                    {s.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={mediaUrl(s.photo)!} alt={`Portrait of ${s.name}`} width={240} height={240} loading="lazy" />
+                    ) : (
+                      <span aria-hidden="true">
+                        {s.name
+                          .split(/\s+/)
+                          .map((w) => w[0])
+                          .slice(0, 2)
+                          .join("")}
+                      </span>
+                    )}
                   </div>
                   <b>{s.name}</b>
                   {s.role && <span className="role">{s.role}</span>}
