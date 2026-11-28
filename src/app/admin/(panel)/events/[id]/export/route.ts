@@ -1,4 +1,4 @@
-import { checkAdmin } from "@/lib/admin";
+import { checkAdmin, passesTwoStep } from "@/lib/admin";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ function cell(v: unknown): string {
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const check = await checkAdmin();
-  if (!check.ok || !check.totpEnabled) return new Response("Forbidden", { status: 403 });
+  if (!check.ok || !passesTwoStep(check)) return new Response("Forbidden", { status: 403 });
   const { id } = await params;
   const e = await db.event.findUnique({ where: { id }, include: { registrations: { orderBy: { createdAt: "asc" } } } });
   if (!e) return new Response("Not found", { status: 404 });

@@ -1,4 +1,4 @@
-import { checkAdmin } from "@/lib/admin";
+import { checkAdmin, passesTwoStep } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { filtersToWhere, readFilters } from "@/lib/registrations";
 
@@ -13,7 +13,7 @@ function cell(v: unknown): string {
 
 export async function GET(req: Request) {
   const check = await checkAdmin();
-  if (!check.ok || !check.totpEnabled) return new Response("Forbidden", { status: 403 });
+  if (!check.ok || !passesTwoStep(check)) return new Response("Forbidden", { status: 403 });
 
   const filters = readFilters(new URL(req.url).searchParams);
   const rows = await db.registration.findMany({

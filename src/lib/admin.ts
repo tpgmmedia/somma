@@ -4,6 +4,16 @@ import { currentAdmin, verifyPassword } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { LIMITS, allow } from "@/lib/rate-limit";
 
+/**
+ * Two-step verification is optional for now (the academy asked to switch the
+ * requirement off). Admins who turn it on are still asked for a code at every
+ * sign-in. Set ADMIN_REQUIRE_TWO_STEP=true to make it compulsory again.
+ */
+export const TWO_STEP_REQUIRED = process.env.ADMIN_REQUIRE_TWO_STEP === "true";
+
+/** True when this admin may use the admin (two-step on, or not required). */
+export const passesTwoStep = (check: { totpEnabled: boolean }) => check.totpEnabled || !TWO_STEP_REQUIRED;
+
 export type AdminCheck = { ok: true; id: string; email: string; name: string; totpEnabled: boolean } | { ok: false };
 
 /** Signed-in admin (full session), or { ok: false }. */
@@ -14,13 +24,13 @@ export const checkAdmin = cache(async (): Promise<AdminCheck> => {
 
 /**
  * For server actions and route handlers: throws unless the caller is a
- * signed-in admin with two-step verification turned on. Only the two-step
- * setup actions pass { setup: true } to allow admins who are still setting up.
+ * signed-in admin (with two-step on, when it is required). The two-step setup
+ * actions pass { setup: true } so admins can still set it up.
  */
 export async function requireAdmin(opts: { setup?: boolean } = {}) {
   const check = await checkAdmin();
   if (!check.ok) throw new Error("Please sign in to the SOMMA admin.");
-  if (!check.totpEnabled && !opts.setup) throw new Error("Turn on two-step verification before using the admin.");
+  if (!passesTwoStep(check) && !opts.setup) throw new Error("Turn on two-step verification before using the admin.");
   return check;
 }
 
@@ -28,7 +38,7 @@ export async function requireAdmin(opts: { setup?: boolean } = {}) {
 export async function adminOrNull() {
   const check = await checkAdmin();
   if (!check.ok) redirect("/admin/login");
-  if (!check.totpEnabled) redirect("/admin/security/setup");
+  if (!passesTwoStep(check)) redirect("/admin/security/setup");
   return check;
 }
 

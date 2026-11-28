@@ -2,13 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { logoutAction } from "@/app/admin/auth-actions";
 import { AdminNav } from "@/components/admin/admin-nav";
-import { checkAdmin } from "@/lib/admin";
+import { checkAdmin, passesTwoStep } from "@/lib/admin";
 
 // Everything under here needs a signed-in admin.
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   const check = await checkAdmin();
   if (!check.ok) redirect("/admin/login");
-  if (!check.totpEnabled) redirect("/admin/security/setup");
+  if (!passesTwoStep(check)) redirect("/admin/security/setup");
 
   const signOut = (
     <form action={logoutAction}>
@@ -48,6 +48,12 @@ export default async function AdminPanelLayout({ children }: { children: React.R
           </span>
           {signOut}
         </header>
+        {!check.totpEnabled && (
+          <div className="border-b border-warn/30 bg-warn/10 px-4 py-3 text-sm text-warn md:px-10">
+            Two-step verification is off for your account, so only your password protects it.{" "}
+            <Link href="/admin/security/setup" className="font-semibold underline">Set it up</Link>
+          </div>
+        )}
         <main className="px-4 py-8 md:px-10 md:py-10">{children}</main>
       </div>
     </div>

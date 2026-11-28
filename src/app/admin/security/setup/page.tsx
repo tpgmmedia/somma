@@ -1,11 +1,12 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { logoutAction } from "@/app/admin/auth-actions";
 import { TwoStepSetup } from "@/components/admin/two-step-setup";
-import { checkAdmin } from "@/lib/admin";
+import { TWO_STEP_REQUIRED, checkAdmin } from "@/lib/admin";
 
 export const metadata = { title: "Set up two-step verification" };
 
-// Every admin must turn on two-step verification before using the admin.
+// Two-step setup. Compulsory only when ADMIN_REQUIRE_TWO_STEP=true; otherwise optional.
 export default async function SecuritySetupPage() {
   const check = await checkAdmin();
   if (!check.ok) redirect("/admin/login");
@@ -18,12 +19,16 @@ export default async function SecuritySetupPage() {
           <div>
             <h1 className="font-display text-4xl leading-none font-black uppercase">Protect your account</h1>
             <p className="mt-3 max-w-lg text-sm text-muted">
-              The SOMMA admin handles registrations and payments, so every admin signs in with a password and a code from their phone.
+              The SOMMA admin handles registrations and payments. With two-step on, signing in needs your password and a code from your phone.
             </p>
           </div>
-          <form action={logoutAction}>
-            <button type="submit" className="rounded-full border border-line-2 px-4 py-2 text-sm font-medium hover:border-fg">Sign out</button>
-          </form>
+          {TWO_STEP_REQUIRED ? (
+            <form action={logoutAction}>
+              <button type="submit" className="rounded-full border border-line-2 px-4 py-2 text-sm font-medium hover:border-fg">Sign out</button>
+            </form>
+          ) : (
+            <Link href="/admin" className="shrink-0 rounded-full border border-line-2 px-4 py-2 text-sm font-medium hover:border-fg">Not now</Link>
+          )}
         </div>
         <TwoStepSetup />
       </div>
