@@ -51,7 +51,7 @@ export default async function EventsPage() {
 
       <CtaBand
         title="Your calling deserves preparation."
-        body="Alongside events, the academy runs structured schools. Registration is compulsory for every programme."
+        body="Alongside events, the academy runs structured schools online, including the free monthly Young Ministers Training School."
         actions={[
           { href: "/programmes", label: "Explore programmes", primary: true },
           { href: "/contact", label: "Contact us" },

@@ -22,6 +22,7 @@ const MENU = [
   { href: "/programmes", label: "Programmes" },
   { href: "/programmes/basic-ministry-school", label: "Basic Ministry School", sub: true },
   { href: "/programmes/school-of-apologetics", label: "School of Apologetics", sub: true },
+  { href: "/programmes/young-ministers-training-school", label: "Young Ministers Training School", sub: true },
   { href: "/events", label: "Events" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },

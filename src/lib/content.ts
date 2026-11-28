@@ -29,6 +29,8 @@ export type ProgrammeView = {
   sortOrder: number;
 };
 
+export type FaqItem = { q: string; a: string; link?: { href: string; label: string } };
+
 export const DEFAULT_PROGRAMMES: ProgrammeView[] = [
   {
     slug: "basic-ministry-school",
@@ -59,6 +61,21 @@ export const DEFAULT_PROGRAMMES: ProgrammeView[] = [
     feeKobo: 500000,
     currency: "NGN",
     sortOrder: 2,
+  },
+  {
+    slug: "young-ministers-training-school",
+    name: "Young Ministers Training School",
+    tagline: "Equipping ministers for accuracy, maturity, and profitability in ministry.",
+    summary:
+      "A free monthly online training initiative of the Special Ops Ministry and Missions Academy, dedicated to equipping the saints for the work of the ministry.",
+    format: "Online",
+    duration: "Ongoing",
+    schedule: "Monthly",
+    registrationOpen: false,
+    registrationNote: "Free to join on Telegram",
+    feeKobo: 0,
+    currency: "NGN",
+    sortOrder: 3,
   },
 ];
 
@@ -136,7 +153,8 @@ export const APOLOGETICS = {
     "Worldview Engagement and Interfaith Apologetics",
     "Practical Apologetics and Gospel Communication",
   ],
-  sessions: 12,
+  // From the School of Apologetics FAQ: 11 lectures in five course modules.
+  lectures: 11,
   closing: "Enroll and become a confident defender of the faith.",
   partner: "The Presence Global Missions",
   // From the School of Apologetics 2027 flyer.
@@ -145,6 +163,70 @@ export const APOLOGETICS = {
     { name: "Livingstone Oluwalola", role: "Provost, SOMMA", note: "", photo: "/brand/livingstone-oluwalola.jpg" },
     { name: "Oluwaseun Olalekan", role: "GCM Nigeria", note: "", photo: "" },
   ],
+  faq: [
+    {
+      q: "What is the School of Apologetics?",
+      a: "The School of Apologetics is a Christian training programme designed to equip believers with biblical knowledge, sound reasoning, and practical skills for defending the Christian faith and communicating the gospel effectively.",
+    },
+    {
+      q: "Who can attend the programme?",
+      a: "The programme is open to Christians, ministers, students, evangelists, church workers, and anyone who desires to understand, defend, and communicate the Christian faith more effectively.",
+    },
+    {
+      q: "How many lectures will be taught?",
+      a: "The programme consists of 11 lectures organized into five course modules, covering the foundations of apologetics, biblical authority, philosophical objections, worldview engagement, and practical gospel communication.",
+    },
+    {
+      q: "How do I register for the programme?",
+      a: "Registration is completed upon payment of the prescribed registration fee. Payment validates your registration and confirms your participation in the programme.",
+    },
+    {
+      q: "Is payment required to confirm my registration?",
+      a: "Yes. Payment validates registration. Participants are encouraged to complete payment within the registration period to secure their place in the programme.",
+    },
+    {
+      q: "Will a certificate be issued?",
+      a: "Yes. A certificate of participation or completion will be issued to eligible participants who fulfil the programme's requirements.",
+    },
+    {
+      q: "What happens if I miss a lecture?",
+      a: "Participants who miss any live lecture will be granted access to the lecture recording to enable them to catch up with the class and remain connected to the course content.",
+    },
+    {
+      q: "Will I be able to ask questions during the programme?",
+      a: "Yes. Participants will have opportunities to ask questions, seek clarification, and engage with the course facilitators during designated interactive sessions.",
+    },
+    {
+      q: "What will I gain from attending the School of Apologetics?",
+      a: "You will gain a stronger understanding of the Christian faith, improved biblical reasoning, the ability to respond to common objections to Christianity, and practical skills for engaging people of different religious and philosophical backgrounds.",
+    },
+  ] as FaqItem[],
+};
+
+/** Young Ministers Training School copy, supplied by SOMMA. */
+export const YMTS = {
+  slug: "young-ministers-training-school",
+  telegram: "https://t.me/SOMMAYMTS",
+  intro:
+    "The Young Ministers Training School (YMTS) is a monthly online training initiative of the Special Ops Ministry and Missions Academy, dedicated to equipping the saints for the work of the ministry.",
+  // "Our training sessions are designed to cultivate ministers who are..."
+  marks: [
+    { word: "Grounded", rest: "in sound doctrine" },
+    { word: "Strengthened", rest: "in conviction" },
+    { word: "Purified", rest: "in motive" },
+    { word: "Stirred", rest: "in faith" },
+    { word: "Guided", rest: "by eternal perspectives" },
+  ],
+  formation:
+    "Through intentional teaching and spiritual formation, YMTS seeks to develop ministers who serve with accuracy, integrity, spiritual depth, and enduring fruitfulness in the fulfilment of their divine assignments.",
+  free: "YMTS is a free training school, open to ministers and believers who desire to grow in their understanding of the faith and become more effective in the work of the Kingdom.",
+  invite:
+    "We warmly invite you to become part of the YMTS community and join a growing company of ministers committed to learning, growth, and faithful service.",
+};
+
+/** Programmes people join through an outside community instead of the registration form. */
+export const JOIN_LINKS: Record<string, { href: string; label: string }> = {
+  [YMTS.slug]: { href: YMTS.telegram, label: "Join us on Telegram" },
 };
 
 export const TRAINING_FORMAT = [
@@ -166,6 +248,7 @@ export const CONTACT_SUBJECTS = [
   "General enquiry",
   "Basic Ministry School",
   "School of Apologetics",
+  "Young Ministers Training School",
   "Registration help",
   "Partnership",
   "Something else",
@@ -187,7 +270,7 @@ export const ABOUT = {
 };
 
 /** Every answer comes from the website brief or from programme data edited in /admin. */
-export const FAQ_STATIC = [
+export const FAQ_STATIC: FaqItem[] = [
   {
     q: "What is SOMMA?",
     a: "Special Ops Ministry and Missions Academy is an apostolic and prophetic academy commissioned to equip an elite army of Spirit-filled non-conformists for the advancement of the Kingdom.",
@@ -198,18 +281,18 @@ export const FAQ_STATIC = [
   },
   {
     q: "Do I have to register?",
-    a: "Yes. Registration is compulsory for every programme.",
+    a: "Yes, for the Basic Ministry School and the School of Apologetics. The Young Ministers Training School is free: you join the YMTS community on Telegram.",
   },
   {
     q: "What is expected of participants?",
     a: "A willingness to learn and to take part in every phase of the school: attending classes, taking tests, the practical project, and group work.",
   },
   {
-    q: "What does the School of Apologetics cover?",
-    a: "Five modules across twelve intensive sessions in one week: Foundations of Apologetics; Biblical Foundations and Authority; Philosophical and Intellectual Objections; Worldview Engagement and Interfaith Apologetics; and Practical Apologetics and Gospel Communication.",
-  },
-  {
     q: "What will I study in the Basic Ministry School?",
     a: "Your calling, godly character, prayer, ministry, leadership, spiritual gifts and faithful stewardship, along with discipleship, communicating the Gospel and marketplace ministry.",
+  },
+  {
+    q: "What is the Young Ministers Training School?",
+    a: "A free monthly online training initiative of SOMMA, dedicated to equipping the saints for the work of the ministry. It is open to ministers and believers who desire to grow in their understanding of the faith.",
   },
 ];

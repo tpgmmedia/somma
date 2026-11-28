@@ -19,6 +19,7 @@ export function Footer() {
               <li><Link href="/programmes">All programmes</Link></li>
               <li><Link href="/programmes/basic-ministry-school">Basic Ministry School</Link></li>
               <li><Link href="/programmes/school-of-apologetics">School of Apologetics</Link></li>
+              <li><Link href="/programmes/young-ministers-training-school">Young Ministers Training School</Link></li>
               <li><Link href="/register">Register</Link></li>
             </ul>
           </div>

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand, PageHero, ProgrammeCard, StatusPill } from "@/components/site/blocks";
+import { formatMoney } from "@/lib/money";
 import { getProgrammes } from "@/lib/programmes";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Programmes",
-  description: "Training in the Special Ops Ministry and Missions Academy. Every school runs online and registration is compulsory.",
+  description: "Training in the Special Ops Ministry and Missions Academy: the Basic Ministry School, the School of Apologetics and the Young Ministers Training School. Every school runs online.",
 };
 
 export default async function ProgrammesPage() {
@@ -16,6 +17,7 @@ export default async function ProgrammesPage() {
     { label: "Duration", get: (p) => p.duration },
     { label: "Schedule", get: (p) => p.schedule },
     { label: "Format", get: (p) => p.format },
+    { label: "Fee", get: (p) => (p.feeKobo > 0 ? formatMoney(p.feeKobo, p.currency) : "Free") },
     { label: "Registration", get: (p) => <StatusPill p={p} /> },
   ];
 
@@ -25,7 +27,7 @@ export default async function ProgrammesPage() {
         crumb={{ href: "/", label: "Home" }}
         title="Programmes in"
         accent="the Academy"
-        sub="Every school runs online and registration is compulsory. Choose the training that fits your assignment."
+        sub="Every school runs online. Choose the training that fits your assignment."
         seed={19}
         compact
       />
@@ -74,7 +76,7 @@ export default async function ProgrammesPage() {
 
       <CtaBand
         title="Your calling deserves preparation."
-        body="Registration is compulsory for every programme. Secure your place, or ask us anything first."
+        body="Secure your place in a school, join the free YMTS community, or ask us anything first."
         actions={[
           { href: "/register", label: "Register", primary: true },
           { href: "/faq", label: "Read the FAQ" },

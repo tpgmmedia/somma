@@ -28,7 +28,7 @@ export default async function ContactPage({ searchParams }: Props) {
             </div>
             <div className="prog-pill">
               <b>Ready to join?</b>
-              <span>Registration is compulsory for every programme.</span>
+              <span>Choose a school and secure your place. YMTS is free to join on Telegram.</span>
               <Link href="/register" className="program-link" style={{ fontSize: 15 }}>
                 Register <span className="ico" aria-hidden="true">arrow_forward</span>
               </Link>

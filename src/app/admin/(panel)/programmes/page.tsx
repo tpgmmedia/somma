@@ -17,8 +17,8 @@ export default async function AdminProgrammesPage() {
       />
       {programmes.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line-2 p-10 text-center text-muted">
-          No programmes in the database yet. Run <span className="font-mono text-fg">npm run db:seed</span> to add the Basic Ministry School and the School of
-          Apologetics.
+          No programmes in the database yet. Run <span className="font-mono text-fg">npm run db:seed</span> to add the Basic Ministry School, the School of
+          Apologetics and the Young Ministers Training School.
         </div>
       ) : (
         <div className="grid gap-6">

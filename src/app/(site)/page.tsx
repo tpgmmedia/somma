@@ -104,7 +104,7 @@ export default async function HomePage() {
               Programmes in the Academy
             </h2>
             <p className="lede" data-fade>
-              Both schools run online. Choose the training that fits your assignment.
+              Every school runs online. Choose the training that fits your assignment.
             </p>
           </div>
           <div className="programs" data-programs>
@@ -187,7 +187,7 @@ export default async function HomePage() {
 
       <CtaBand
         title="Your calling deserves preparation."
-        body="Registration is compulsory for every programme. Choose your school and secure your place."
+        body="Choose your school and secure your place. The Young Ministers Training School is free to join on Telegram."
         actions={[
           { href: "/register", label: "Register", primary: true },
           { href: "#programmes", label: "Explore programmes" },

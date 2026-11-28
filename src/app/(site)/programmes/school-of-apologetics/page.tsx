@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBand, StatusPill } from "@/components/site/blocks";
+import { CtaBand, FaqList, StatusPill } from "@/components/site/blocks";
 import { TopoCanvas } from "@/components/site/topo-canvas";
 import { APOLOGETICS } from "@/lib/content";
 import { formatMoney } from "@/lib/money";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "School of Apologetics",
-  description: "A weeklong online training that equips believers to understand, articulate, and defend the Christian faith. Five modules, twelve sessions.",
+  description: "A weeklong online training that equips believers to understand, articulate, and defend the Christian faith. Five modules, 11 lectures.",
 };
 
 export default async function SchoolOfApologeticsPage() {
@@ -58,10 +58,10 @@ export default async function SchoolOfApologeticsPage() {
               </dd>
             </div>
             <div className="fact">
-              <dt>Sessions</dt>
+              <dt>Lectures</dt>
               <dd>
-                <span data-count={APOLOGETICS.sessions}>{APOLOGETICS.sessions}</span>
-                <small>Intensive sessions</small>
+                <span data-count={APOLOGETICS.lectures}>{APOLOGETICS.lectures}</span>
+                <small>Live, with recordings if you miss one</small>
               </dd>
             </div>
             <div className="fact">
@@ -109,7 +109,7 @@ export default async function SchoolOfApologeticsPage() {
             Five modules
           </h2>
           <p className="lede" data-fade>
-            {APOLOGETICS.sessions} intensive sessions across one week, online.
+            {APOLOGETICS.lectures} lectures across one week, online.
           </p>
         </div>
         <div className="hpan-track">
@@ -183,16 +183,30 @@ export default async function SchoolOfApologeticsPage() {
         </div>
       </section>
 
+      <section className="section" style={{ paddingTop: 0 }} id="faq">
+        <div className="wrap">
+          <div className="section-head" style={{ marginBottom: 40 }}>
+            <h2 className="h2" data-lines>
+              Frequently asked questions
+            </h2>
+            <p className="lede" data-fade>
+              Registration, payment, certificates and what happens if you miss a lecture.
+            </p>
+          </div>
+          <FaqList items={APOLOGETICS.faq} />
+        </div>
+      </section>
+
       <CtaBand
         title="Become a confident defender of the faith."
-        body={p.registrationOpen ? `${p.schedule}, online. Five modules, twelve intensive sessions.${p.feeKobo > 0 ? ` Registration fee ${formatMoney(p.feeKobo, p.currency)}.` : ""}` : `${p.registrationNote}.`}
+        body={p.registrationOpen ? `${p.schedule}, online. Five modules, ${APOLOGETICS.lectures} lectures.${p.feeKobo > 0 ? ` Registration fee ${formatMoney(p.feeKobo, p.currency)}.` : ""}` : `${p.registrationNote}.`}
         actions={
           p.registrationOpen
             ? [
                 { href: registerHref, label: "Register", primary: true },
-                { href: "/programmes/basic-ministry-school", label: "Basic Ministry School" },
+                { href: "#faq", label: "Read the FAQ" },
               ]
-            : [{ href: "/programmes/basic-ministry-school", label: "Basic Ministry School", primary: true }]
+            : [{ href: "/programmes", label: "Other programmes", primary: true }]
         }
       />
     </>

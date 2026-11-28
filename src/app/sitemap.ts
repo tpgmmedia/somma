@@ -9,7 +9,7 @@ const BASE = (
 ).replace(/\/$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages = ["", "/about", "/programmes", "/programmes/basic-ministry-school", "/programmes/school-of-apologetics", "/events", "/register", "/faq", "/contact", "/privacy"];
+  const pages = ["", "/about", "/programmes", "/programmes/basic-ministry-school", "/programmes/school-of-apologetics", "/programmes/young-ministers-training-school", "/events", "/register", "/faq", "/contact", "/privacy"];
   const { upcoming, past } = await getPublishedEvents();
   return [
     ...pages.map((p) => ({ url: `${BASE}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { StatusPill } from "@/components/site/blocks";
 import { RegisterForm } from "@/components/site/register-form";
 import { TopoCanvas } from "@/components/site/topo-canvas";
+import { JOIN_LINKS } from "@/lib/content";
 import { formatMoney } from "@/lib/money";
 import { paymentsEnabled } from "@/lib/flutterwave";
 import { getProgrammes } from "@/lib/programmes";
@@ -11,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Register",
-  description: "Register for a SOMMA programme. Registration is compulsory for every school.",
+  description: "Register for a SOMMA programme and secure your place.",
 };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -52,6 +53,11 @@ export default async function RegisterPage({ searchParams }: Props) {
                   {p.duration} · {p.schedule} · {p.format}
                 </span>
                 <span>Fee: {p.feeKobo > 0 ? formatMoney(p.feeKobo, p.currency) : "Free"}</span>
+                {JOIN_LINKS[p.slug] && !p.registrationOpen ? (
+                  <a href={JOIN_LINKS[p.slug].href} target="_blank" rel="noopener noreferrer" className="program-link" style={{ fontSize: 15 }}>
+                    {JOIN_LINKS[p.slug].label} <span className="ico" aria-hidden="true">north_east</span>
+                  </a>
+                ) : null}
                 <Link href={`/programmes/${p.slug}`} className="program-link" style={{ fontSize: 15 }}>
                   About this school <span className="ico" aria-hidden="true">arrow_forward</span>
                 </Link>

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import type { ProgrammeView } from "@/lib/content";
+import { JOIN_LINKS, type FaqItem, type ProgrammeView } from "@/lib/content";
 import { TopoCanvas } from "@/components/site/topo-canvas";
 
 const SMALL_WORDS = new Set(["of", "the", "and", "for"]);
@@ -13,8 +13,10 @@ const initials = (name: string) =>
     .toUpperCase();
 
 export function StatusPill({ p, large = false }: { p: ProgrammeView; large?: boolean }) {
+  // Programmes joined through a community link (YMTS on Telegram) are always open to join.
+  const live = p.registrationOpen || Boolean(JOIN_LINKS[p.slug]);
   return (
-    <span className={`status${p.registrationOpen ? "" : " closed"}`} style={large ? undefined : { height: 32 }}>
+    <span className={`status${live ? "" : " closed"}`} style={large ? undefined : { height: 32 }}>
       <span className="dot" />
       {p.registrationOpen ? "Registration open" : p.registrationNote}
     </span>
@@ -99,7 +101,7 @@ export function PageHero({
   );
 }
 
-type CtaAction = { href: string; label: string; primary?: boolean };
+type CtaAction = { href: string; label: string; primary?: boolean; external?: boolean };
 
 export function CtaBand({ title, body, actions }: { title: string; body: string; actions: CtaAction[] }) {
   return (
@@ -110,12 +112,19 @@ export function CtaBand({ title, body, actions }: { title: string; body: string;
           <h2>{title}</h2>
           <p>{body}</p>
           <div className="cta-actions">
-            {actions.map((a) => (
-              <Link key={a.href + a.label} className={`btn btn-lg ${a.primary ? "btn-dark" : "btn-outline-dark"}`} href={a.href} data-magnetic={a.primary ? "" : undefined}>
-                {a.label}
-                {a.primary && <span className="ico" aria-hidden="true">arrow_forward</span>}
-              </Link>
-            ))}
+            {actions.map((a) =>
+              a.external ? (
+                <a key={a.href + a.label} className={`btn btn-lg ${a.primary ? "btn-dark" : "btn-outline-dark"}`} href={a.href} target="_blank" rel="noopener noreferrer" data-magnetic={a.primary ? "" : undefined}>
+                  {a.label}
+                  <span className="ico" aria-hidden="true">north_east</span>
+                </a>
+              ) : (
+                <Link key={a.href + a.label} className={`btn btn-lg ${a.primary ? "btn-dark" : "btn-outline-dark"}`} href={a.href} data-magnetic={a.primary ? "" : undefined}>
+                  {a.label}
+                  {a.primary && <span className="ico" aria-hidden="true">arrow_forward</span>}
+                </Link>
+              ),
+            )}
           </div>
         </div>
       </div>
@@ -140,6 +149,39 @@ export function Marquee({ words }: { words: string[] }) {
         {row}
         {row}
       </div>
+    </div>
+  );
+}
+
+/** Accordion of questions; answers may end with one link (external links open in a new tab). */
+export function FaqList({ items }: { items: FaqItem[] }) {
+  return (
+    <div className="faq" data-stagger>
+      {items.map((item) => (
+        <details key={item.q}>
+          <summary>
+            <span>{item.q}</span>
+            <i aria-hidden="true" />
+          </summary>
+          <div className="faq-a">
+            <p>{item.a}</p>
+            {item.link &&
+              (item.link.href.startsWith("http") ? (
+                <p>
+                  <a className="program-link" href={item.link.href} target="_blank" rel="noopener noreferrer">
+                    {item.link.label} <span className="ico" aria-hidden="true">north_east</span>
+                  </a>
+                </p>
+              ) : (
+                <p>
+                  <Link className="program-link" href={item.link.href}>
+                    {item.link.label} <span className="ico" aria-hidden="true">arrow_forward</span>
+                  </Link>
+                </p>
+              ))}
+          </div>
+        </details>
+      ))}
     </div>
   );
 }
