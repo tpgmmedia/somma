@@ -10,6 +10,9 @@ export const SITE = {
   name: "Special Ops Ministry and Missions Academy",
   tagline: "God does not send the called, but the trained.",
   scripture: "2 Sam. 23:8–23",
+  // Public addresses, forwarded by Cloudflare Email Routing to the SOMMA inbox.
+  email: "info@specialopsacademy.org",
+  admissionsEmail: "admissions@specialopsacademy.org",
   description:
     "An apostolic and prophetic academy commissioned to equip an elite army of Spirit-filled non-conformists for the advancement of the Kingdom.",
 };

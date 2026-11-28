@@ -1,4 +1,5 @@
 import { mailConfig, type MailConfig } from "@/lib/settings";
+import { SITE } from "@/lib/content";
 
 /**
  * Outgoing email through InboxMail (https://developers.useinbox.email).
@@ -126,7 +127,8 @@ export function emailHtml({ subject, text, footer }: { subject: string; text: st
 ${textToHtml(text)}
 </td></tr>
 <tr><td style="padding:16px 28px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#6b6f5a;border-top:1px solid #ece7bd">
-${footer ? `${esc(footer)}<br>` : ""}Special Ops Ministry and Missions Academy · <a href="${site}" style="color:#6b6f5a">${esc(site.replace(/^https?:\/\//, ""))}</a>
+${footer ? `${esc(footer)}<br>` : ""}Questions? Reply to this email or write to <a href="mailto:${SITE.admissionsEmail}" style="color:#6b6f5a">${SITE.admissionsEmail}</a>.<br>
+Special Ops Ministry and Missions Academy · <a href="${site}" style="color:#6b6f5a">${esc(site.replace(/^https?:\/\//, ""))}</a>
 </td></tr>
 </table>
 </td></tr>

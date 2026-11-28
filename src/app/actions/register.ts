@@ -10,6 +10,7 @@ import { sendRegistrationConfirmation } from "@/lib/notify";
 import { formatMoney } from "@/lib/money";
 import { paymentsEnabled, startPayment } from "@/lib/flutterwave";
 import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
+import { SITE } from "@/lib/content";
 
 export type RegisterState = {
   status: "idle" | "success" | "error" | "redirect";
@@ -77,7 +78,7 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
   let reg = await db.registration.findUnique({ where: { programmeId_email: { programmeId: programme.id, email: data.email } } });
   const doneMessage = `You are registered for ${programme.name}. The SOMMA team will contact you at ${data.email} with the next steps.`;
   if (reg && (reg.paymentStatus === "PAID" || fee === 0)) return { status: "success", message: doneMessage };
-  if (reg && reg.status === "DECLINED") return { status: "error", message: "Please contact the SOMMA team about this registration.", values };
+  if (reg && reg.status === "DECLINED") return { status: "error", message: `Please email ${SITE.admissionsEmail} about this registration.`, values };
 
   try {
     if (!reg) {

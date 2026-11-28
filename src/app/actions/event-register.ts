@@ -10,6 +10,7 @@ import { isPast, seatHoldersWhere, seatsLeft } from "@/lib/events";
 import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
 import { paymentsEnabled, startPayment } from "@/lib/flutterwave";
 import { formatMoney } from "@/lib/money";
+import { SITE } from "@/lib/content";
 
 type Field = "fullName" | "email" | "phone" | "church";
 
@@ -59,7 +60,7 @@ export async function registerForEvent(_prev: EventRegisterState, formData: Form
   const fee = event.feeKobo;
   let reg = await db.eventRegistration.findUnique({ where: { eventId_email: { eventId: event.id, email: data.email } } });
   const doneMessage = `You are registered for ${event.title}. The SOMMA team will keep in touch at ${data.email}.`;
-  if (reg && reg.status === "CANCELLED") return { status: "error", message: "Please contact the SOMMA team about this registration.", values };
+  if (reg && reg.status === "CANCELLED") return { status: "error", message: `Please email ${SITE.admissionsEmail} about this registration.`, values };
   if (reg && (reg.paymentStatus !== "UNPAID" || fee === 0)) return { status: "success", message: doneMessage, joinDetails: fee === 0 ? event.joinDetails : null };
   if (!reg && seatsLeft(event) === 0) return { status: "error", message: "Sorry, this event is fully booked.", values };
 

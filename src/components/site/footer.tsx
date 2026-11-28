@@ -11,7 +11,6 @@ export function Footer() {
             <img className="footer-mark" src="/brand/somma-mark.png" alt="SOMMA logo" width={56} height={56} />
             <p>{SITE.description}</p>
             <p className="mono" style={{ marginTop: 18, color: "var(--dim)" }}>{SITE.scripture}</p>
-            {/* TODO: add the academy's public email, phone and social links here once confirmed. */}
           </div>
           <div>
             <h4>Programmes</h4>
@@ -33,8 +32,10 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h4>More</h4>
+            <h4>Get in touch</h4>
             <ul>
+              <li><a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+              <li><a href={`mailto:${SITE.admissionsEmail}`}>{SITE.admissionsEmail}</a></li>
               <li><Link href="/privacy">Privacy</Link></li>
             </ul>
           </div>

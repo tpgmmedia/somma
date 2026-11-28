@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 };
 
 // Plain-language notice describing what this site actually does. Review it
-// with the academy's leadership before launch and add a contact email.
+// with the academy's leadership before launch.
 export default function PrivacyPage() {
   return (
     <>
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
             <h2>Your choices</h2>
             <p>
               You can ask us to show you, correct or delete the details you have given us. <Link href="/contact?topic=Something%20else">Send us a message</Link>{" "}
-              and we will respond.
+              or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> and we will respond.
             </p>
             <p className="mono" style={{ color: "var(--dim)" }}>Last updated {new Date().getFullYear()}</p>
           </article>

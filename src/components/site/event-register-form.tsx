@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { registerForEvent, type EventRegisterState } from "@/app/actions/event-register";
+import { SITE } from "@/lib/content";
 
 const initial: EventRegisterState = { status: "idle" };
 
@@ -86,7 +87,8 @@ export function EventRegisterForm({ eventId, feeText, paymentsEnabled }: { event
         </button>
         <p className="help" style={{ marginTop: 14 }}>
           {feeText ? (paymentsEnabled ? "Payment is handled securely by Flutterwave. " : "The SOMMA team will contact you about payment. ") : ""}
-          See our <Link href="/privacy" style={{ textDecoration: "underline" }}>privacy notice</Link>.
+          See our <Link href="/privacy" style={{ textDecoration: "underline" }}>privacy notice</Link>. Questions? Email{" "}
+          <a href={`mailto:${SITE.admissionsEmail}`} style={{ textDecoration: "underline" }}>{SITE.admissionsEmail}</a>.
         </p>
       </div>
     </form>

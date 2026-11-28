@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { registerForProgramme, type RegisterState } from "@/app/actions/register";
 import { formatMoney } from "@/lib/money";
+import { SITE } from "@/lib/content";
 
 type Option = { slug: string; name: string; duration: string; format: string; feeKobo: number; currency: string };
 
@@ -150,7 +151,8 @@ export function RegisterForm({ programmes, selected, paymentsEnabled }: { progra
           {!pending && <span className="ico" aria-hidden="true">arrow_forward</span>}
         </button>
         <p className="help" style={{ marginTop: 14 }}>
-          We only use your details to contact you about SOMMA programmes. See our <Link href="/privacy" style={{ textDecoration: "underline" }}>privacy notice</Link>.
+          We only use your details to contact you about SOMMA programmes. See our <Link href="/privacy" style={{ textDecoration: "underline" }}>privacy notice</Link>. Questions about registering? Email{" "}
+          <a href={`mailto:${SITE.admissionsEmail}`} style={{ textDecoration: "underline" }}>{SITE.admissionsEmail}</a>.
         </p>
       </div>
     </form>

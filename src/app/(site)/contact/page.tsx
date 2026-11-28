@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/site/blocks";
 import { ContactForm } from "@/components/site/contact-form";
+import { SITE } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -24,7 +25,13 @@ export default async function ContactPage({ searchParams }: Props) {
             <div className="prog-pill">
               <span className="ico" style={{ color: "var(--accent)", fontSize: 28 }} aria-hidden="true">mail</span>
               <b>We read every message</b>
-              <span>The SOMMA team replies by email.</span>
+              <span>The SOMMA team replies by email. You can also write to us directly:</span>
+              <span>
+                General enquiries: <a href={`mailto:${SITE.email}`} style={{ color: "var(--fg)", textDecoration: "underline" }}>{SITE.email}</a>
+              </span>
+              <span>
+                Registration and payments: <a href={`mailto:${SITE.admissionsEmail}`} style={{ color: "var(--fg)", textDecoration: "underline" }}>{SITE.admissionsEmail}</a>
+              </span>
             </div>
             <div className="prog-pill">
               <b>Ready to join?</b>
@@ -40,7 +47,6 @@ export default async function ContactPage({ searchParams }: Props) {
                 Read the FAQ <span className="ico" aria-hidden="true">arrow_forward</span>
               </Link>
             </div>
-            {/* TODO: add the academy's public email, phone and social links here once confirmed. */}
           </aside>
           <ContactForm defaultSubject={topic} />
         </div>

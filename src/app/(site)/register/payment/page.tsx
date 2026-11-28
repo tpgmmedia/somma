@@ -5,6 +5,7 @@ import { PageHero } from "@/components/site/blocks";
 import { applyTransaction, findByReference, paymentsEnabled, verifyByReference, verifyTransaction } from "@/lib/flutterwave";
 import { formatMoney } from "@/lib/money";
 import { LIMITS, allowIp } from "@/lib/rate-limit";
+import { SITE } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Payment", robots: { index: false } };
@@ -43,7 +44,7 @@ export default async function PaymentResultPage({ searchParams }: Props) {
           {!found ? (
             <div className="success" style={{ borderColor: "var(--line-2)", background: "var(--surface)" }}>
               <h2>We could not find this payment</h2>
-              <p>If you were charged, please contact us with your payment receipt and we will sort it out.</p>
+              <p>If you were charged, email your payment receipt to <a href={`mailto:${SITE.admissionsEmail}`} style={{ color: "var(--fg)", textDecoration: "underline" }}>{SITE.admissionsEmail}</a> and we will sort it out.</p>
               <Link className="btn btn-ghost" href="/contact?topic=Registration%20help">Contact us</Link>
             </div>
           ) : paid ? (
@@ -68,7 +69,7 @@ export default async function PaymentResultPage({ searchParams }: Props) {
               <h2>Your place is saved</h2>
               <p>
                 We have your registration for {found.title}, but the {formatMoney(found.reg.amountKobo, found.reg.currency)} payment has not gone through yet. You can
-                try again now. If you were charged, contact us and we will confirm it.
+                try again now. If you were charged, email <a href={`mailto:${SITE.admissionsEmail}`} style={{ color: "var(--fg)", textDecoration: "underline" }}>{SITE.admissionsEmail}</a> and we will confirm it.
               </p>
               <div className="hero-actions">
                 {payments && (
