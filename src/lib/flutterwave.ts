@@ -1,14 +1,13 @@
 import { timingSafeEqual } from "node:crypto";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
+import { flutterwaveConfig } from "@/lib/settings";
 
 /**
  * Flutterwave Standard checkout (API v3, https://developer.flutterwave.com).
- *   FLW_SECRET_KEY   secret key from Flutterwave dashboard > Settings > API keys
- *                    (FLWSECK_TEST-... while testing, FLWSECK-... when live)
- *   FLW_SECRET_HASH  any long random string; set the same value under
- *                    Settings > Webhooks > Secret hash
- * Without FLW_SECRET_KEY, registrations are saved as UNPAID and the team
+ * Keys are entered in the admin (Settings > Payments) and stored encrypted;
+ * FLW_SECRET_KEY / FLW_SECRET_HASH env vars still work as a fallback.
+ * Without a secret key, registrations are saved as UNPAID and the team
  * collects the fee another way.
  *
  * One flow serves programme and event registrations. The reference says
@@ -16,14 +15,16 @@ import { db } from "@/lib/db";
  */
 const API = "https://api.flutterwave.com/v3";
 
-export const paymentsEnabled = () => Boolean(process.env.FLW_SECRET_KEY);
+export const paymentsEnabled = async () => Boolean((await flutterwaveConfig()).secretKey);
 
 type FlwResponse<T> = { status: string; message: string; data: T };
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+export async function call<T>(path: string, init?: RequestInit, secretKey?: string): Promise<T> {
+  const key = secretKey ?? (await flutterwaveConfig()).secretKey;
+  if (!key) throw new Error("Flutterwave is not connected. Add the keys in Admin > Settings.");
   const res = await fetch(`${API}${path}`, {
     ...init,
-    headers: { Authorization: `Bearer ${process.env.FLW_SECRET_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     cache: "no-store",
   });
   const json = (await res.json().catch(() => null)) as FlwResponse<T> | null;
@@ -50,8 +51,8 @@ export const verifyTransaction = (id: string | number) => call<FlwTransaction>(`
 export const verifyByReference = (txRef: string) => call<FlwTransaction>(`/transactions/verify_by_reference?tx_ref=${encodeURIComponent(txRef)}`);
 
 /** Flutterwave sends the secret hash you configured in the `verif-hash` header. */
-export function verifyWebhookHash(received: string | null) {
-  const expected = process.env.FLW_SECRET_HASH;
+export async function verifyWebhookHash(received: string | null) {
+  const expected = (await flutterwaveConfig()).secretHash;
   if (!expected || !received) return false;
   const a = Buffer.from(expected), b = Buffer.from(received);
   return a.length === b.length && timingSafeEqual(a, b);

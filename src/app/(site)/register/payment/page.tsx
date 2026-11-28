@@ -17,8 +17,9 @@ export default async function PaymentResultPage({ searchParams }: Props) {
   const ref = typeof sp.tx_ref === "string" && sp.tx_ref ? sp.tx_ref : undefined;
   const transactionId = typeof sp.transaction_id === "string" && /^\d+$/.test(sp.transaction_id) ? sp.transaction_id : undefined;
 
+  const payments = await paymentsEnabled();
   let found = ref ? await findByReference(ref) : null;
-  if (found && found.reg.paymentStatus !== "PAID" && paymentsEnabled() && ref) {
+  if (found && found.reg.paymentStatus !== "PAID" && payments && ref) {
     try {
       found = (await applyTransaction(transactionId ? await verifyTransaction(transactionId) : await verifyByReference(ref))) ?? found;
     } catch (err) {
@@ -65,7 +66,7 @@ export default async function PaymentResultPage({ searchParams }: Props) {
                 try again now. If you were charged, contact us and we will confirm it.
               </p>
               <div className="hero-actions">
-                {paymentsEnabled() && (
+                {payments && (
                   <form action={retryPayment}>
                     <input type="hidden" name="registrationId" value={found.reg.id} />
                     <input type="hidden" name="kind" value={found.kind} />

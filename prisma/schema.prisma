@@ -150,3 +150,12 @@ model AdminSession {
 
   @@index([userId])
 }
+
+// Admin-editable settings (e.g. Flutterwave keys). Secret values are
+// encrypted with APP_SECRET (AES-256-GCM) before they are stored.
+model Setting {
+  key       String   @id
+  value     String   @db.Text
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}

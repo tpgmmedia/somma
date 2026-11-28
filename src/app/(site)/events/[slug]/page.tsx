@@ -49,6 +49,7 @@ export default async function EventPage({ params, searchParams }: Props) {
   const full = seats === 0;
   const open = e.registrationOpen && !ended && !full;
   const paragraphs = e.description.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const payments = await paymentsEnabled();
   const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.title)}&dates=${[e.startsAt, e.endsAt ?? new Date(e.startsAt.getTime() + 7200000)]
     .map((d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""))
     .join("/")}&location=${encodeURIComponent(e.location)}`;
@@ -118,7 +119,7 @@ export default async function EventPage({ params, searchParams }: Props) {
               <dt>Registration</dt>
               <dd>
                 {fee ?? "Free"}
-                <small>{fee ? (paymentsEnabled() ? "Paid securely online" : "Payment details follow by email") : "Registration required"}</small>
+                <small>{fee ? (payments ? "Paid securely online" : "Payment details follow by email") : "Registration required"}</small>
               </dd>
             </div>
             {seats !== null && (
@@ -199,7 +200,7 @@ export default async function EventPage({ params, searchParams }: Props) {
           {open ? (
             <div>
               <h2 className="h3" style={{ marginBottom: 28 }}>Register</h2>
-              <EventRegisterForm eventId={e.id} feeText={fee} paymentsEnabled={paymentsEnabled()} />
+              <EventRegisterForm eventId={e.id} feeText={fee} paymentsEnabled={payments} />
             </div>
           ) : (
             <div className="success" style={{ borderColor: "var(--line-2)", background: "var(--surface)" }}>

@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/messages", label: "Messages", icon: "inbox" },
   { href: "/admin/programmes", label: "Programmes", icon: "school" },
   { href: "/admin/team", label: "Team", icon: "manage_accounts" },
+  { href: "/admin/settings", label: "Settings", icon: "settings" },
 ];
 
 export function AdminNav() {

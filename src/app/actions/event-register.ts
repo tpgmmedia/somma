@@ -88,7 +88,7 @@ export async function registerForEvent(_prev: EventRegisterState, formData: Form
     return { status: "success", message: `You are registered for ${event.title}. The SOMMA team will keep in touch at ${data.email}.`, joinDetails: event.joinDetails };
   }
   const feeText = formatMoney(fee, event.currency);
-  if (!paymentsEnabled()) {
+  if (!(await paymentsEnabled())) {
     return { status: "success", message: `Your place at ${event.title} is reserved. The fee is ${feeText}; the SOMMA team will contact you at ${data.email} about payment.` };
   }
   try {

@@ -107,7 +107,7 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
     return { status: "success", message: `You are registered for ${programme.name}. The SOMMA team will contact you at ${data.email} with the next steps.` };
   }
 
-  if (!paymentsEnabled()) {
+  if (!(await paymentsEnabled())) {
     return {
       status: "success",
       message: `Your place in ${programme.name} is reserved. The registration fee is ${feeText}; the SOMMA team will contact you at ${data.email} about payment.`,
@@ -140,7 +140,7 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
 export async function retryPayment(formData: FormData) {
   const id = z.string().min(1).parse(formData.get("registrationId"));
   const kind = formData.get("kind") === "event" ? "event" : "programme";
-  if (!paymentsEnabled()) return;
+  if (!(await paymentsEnabled())) return;
   let url: string | null = null;
   if (kind === "event") {
     const reg = await db.eventRegistration.findUnique({ where: { id }, include: { event: { select: { slug: true, title: true } } } });

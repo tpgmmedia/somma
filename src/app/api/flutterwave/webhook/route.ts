@@ -5,10 +5,10 @@ export const dynamic = "force-dynamic";
 
 // In the Flutterwave dashboard (Settings > Webhooks) set:
 //   URL:         https://<your-domain>/api/flutterwave/webhook
-//   Secret hash: the same value as FLW_SECRET_HASH
+//   Secret hash: the value saved in Admin > Settings > Payments
 // It confirms payments even if the payer closes the tab before returning.
 export async function POST(req: Request) {
-  if (!verifyWebhookHash(req.headers.get("verif-hash"))) {
+  if (!(await verifyWebhookHash(req.headers.get("verif-hash")))) {
     return new Response("Invalid signature", { status: 401 });
   }
   try {

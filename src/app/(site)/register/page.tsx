@@ -63,7 +63,7 @@ export default async function RegisterPage({ searchParams }: Props) {
             <RegisterForm
               programmes={open.map(({ slug, name, duration, format, feeKobo, currency }) => ({ slug, name, duration, format, feeKobo, currency }))}
               selected={selected}
-              paymentsEnabled={paymentsEnabled()}
+              paymentsEnabled={await paymentsEnabled()}
             />
           ) : (
             <div className="success" style={{ borderColor: "var(--line-2)", background: "var(--surface)" }}>
