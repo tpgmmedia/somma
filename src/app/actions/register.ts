@@ -11,13 +11,15 @@ import { formatMoney } from "@/lib/money";
 import { paymentsEnabled, startPayment } from "@/lib/flutterwave";
 import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
 import { SITE } from "@/lib/content";
+import { parseFields, readAnswers, type AnswerInput } from "@/lib/form-fields";
 
 export type RegisterState = {
   status: "idle" | "success" | "error" | "redirect";
   message?: string;
   url?: string;
-  fieldErrors?: Partial<Record<Field, string>>;
+  fieldErrors?: Record<string, string>;
   values?: Partial<Record<Field, string>>;
+  answers?: AnswerInput;
 };
 
 type Field = "programme" | "fullName" | "email" | "phone" | "country" | "church" | "motivation" | "commit";
@@ -53,21 +55,25 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
     motivation: read("motivation") ?? "",
     commit: read("commit"),
   };
-  const values = Object.fromEntries(Object.entries(raw).filter(([k, v]) => k !== "commit" && typeof v === "string")) as RegisterState["values"];
+  // Everything typed comes back after an error, including the commitment tick.
+  const values = Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === "string")) as RegisterState["values"];
 
   const parsed = schema.safeParse(raw);
-  if (!parsed.success) {
-    const fieldErrors: RegisterState["fieldErrors"] = {};
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0]) as Field] ??= issue.message;
-    return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values };
+  // The chosen programme's extra questions are checked together with the standard fields.
+  const chosen = /^[a-z0-9-]{1,80}$/.test(raw.programme) ? await db.programme.findUnique({ where: { slug: raw.programme }, select: { formFields: true } }) : null;
+  const extra = readAnswers(parseFields(chosen?.formFields), formData);
+  if (!parsed.success || Object.keys(extra.errors).length) {
+    const fieldErrors: Record<string, string> = { ...extra.errors };
+    if (!parsed.success) for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+    return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values, answers: extra.raw };
   }
   const data = parsed.data;
-  if (!(await allowIp(LIMITS.register))) return { status: "error", message: TOO_MANY, values };
+  if (!(await allowIp(LIMITS.register))) return { status: "error", message: TOO_MANY, values, answers: extra.raw };
 
   const programme = await db.programme.findUnique({ where: { slug: data.programme } });
-  if (!programme) return { status: "error", message: "That programme is no longer available. Please choose another.", values };
+  if (!programme) return { status: "error", message: "That programme is no longer available. Please choose another.", values, answers: extra.raw };
   if (!programme.registrationOpen) {
-    return { status: "error", message: `Registration for ${programme.name} is closed. ${programme.registrationNote}.`, values };
+    return { status: "error", message: `Registration for ${programme.name} is closed. ${programme.registrationNote}.`, values, answers: extra.raw };
   }
 
   const fee = programme.feeKobo;
@@ -78,7 +84,7 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
   let reg = await db.registration.findUnique({ where: { programmeId_email: { programmeId: programme.id, email: data.email } } });
   const doneMessage = `You are registered for ${programme.name}. The SOMMA team will contact you at ${data.email} with the next steps.`;
   if (reg && (reg.paymentStatus === "PAID" || fee === 0)) return { status: "success", message: doneMessage };
-  if (reg && reg.status === "DECLINED") return { status: "error", message: `Please email ${SITE.admissionsEmail} about this registration.`, values };
+  if (reg && reg.status === "DECLINED") return { status: "error", message: `Please email ${SITE.admissionsEmail} about this registration.`, values, answers: extra.raw };
 
   try {
     if (!reg) {
@@ -91,20 +97,21 @@ export async function registerForProgramme(_prev: RegisterState, formData: FormD
           country: data.country,
           church: data.church,
           motivation: data.motivation,
+          answers: extra.answers,
           amountKobo: fee,
           currency: programme.currency,
           paymentStatus: fee > 0 ? "UNPAID" : "NOT_REQUIRED",
         },
       });
     } else {
-      reg = await db.registration.update({ where: { id: reg.id }, data: { amountKobo: fee, currency: programme.currency } });
+      reg = await db.registration.update({ where: { id: reg.id }, data: { amountKobo: fee, currency: programme.currency, answers: extra.answers } });
     }
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       return { status: "success", message: doneMessage };
     }
     console.error("[register] failed", err);
-    return { status: "error", message: "We could not save your registration just now. Please try again in a moment.", values };
+    return { status: "error", message: "We could not save your registration just now. Please try again in a moment.", values, answers: extra.raw };
   }
   revalidatePath("/admin", "layout");
 

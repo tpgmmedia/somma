@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { sendContactMessage, type ContactState } from "@/app/actions/contact";
 import { CONTACT_SUBJECTS } from "@/lib/content";
+import { ExtraFields } from "@/components/site/extra-fields";
+import type { FormField } from "@/lib/form-fields";
 
 const initial: ContactState = { status: "idle" };
 
-export function ContactForm({ defaultSubject }: { defaultSubject?: string }) {
+export function ContactForm({ defaultSubject, fields = [] }: { defaultSubject?: string; fields?: FormField[] }) {
   const [state, action, pending] = useActionState(sendContactMessage, initial);
   const alertRef = useRef<HTMLDivElement>(null);
   const v = state.values ?? {};
@@ -70,6 +72,7 @@ export function ContactForm({ defaultSubject }: { defaultSubject?: string }) {
         <textarea className="textarea" id="c-message" name="message" defaultValue={v.message} required style={{ minHeight: 180 }} aria-describedby={err.message ? "c-message-error" : undefined} />
         {err.message && <span className="field-error" id="c-message-error">{err.message}</span>}
       </div>
+      <ExtraFields fields={fields} errors={err} values={state.answers} idPrefix="c" />
       <div className="hp" aria-hidden="true">
         <label htmlFor="c-company">Company</label>
         <input id="c-company" name="company" tabIndex={-1} autoComplete="off" />

@@ -5,14 +5,17 @@ import { z } from "zod";
 import { CONTACT_SUBJECTS } from "@/lib/content";
 import { db } from "@/lib/db";
 import { LIMITS, TOO_MANY, allowIp } from "@/lib/rate-limit";
+import { readAnswers, type AnswerInput } from "@/lib/form-fields";
+import { contactFormFields } from "@/lib/settings";
 
 type Field = "name" | "email" | "phone" | "subject" | "message";
 
 export type ContactState = {
   status: "idle" | "success" | "error";
   message?: string;
-  fieldErrors?: Partial<Record<Field, string>>;
+  fieldErrors?: Record<string, string>;
   values?: Partial<Record<Field, string>>;
+  answers?: AnswerInput;
 };
 
 const schema = z.object({
@@ -34,18 +37,19 @@ export async function sendContactMessage(_prev: ContactState, formData: FormData
   const values = Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === "string")) as ContactState["values"];
 
   const parsed = schema.safeParse(raw);
-  if (!parsed.success) {
-    const fieldErrors: ContactState["fieldErrors"] = {};
-    for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0]) as Field] ??= issue.message;
-    return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values };
+  const extra = readAnswers(await contactFormFields(), formData);
+  if (!parsed.success || Object.keys(extra.errors).length) {
+    const fieldErrors: Record<string, string> = { ...extra.errors };
+    if (!parsed.success) for (const issue of parsed.error.issues) fieldErrors[String(issue.path[0])] ??= issue.message;
+    return { status: "error", message: "Please check the highlighted fields.", fieldErrors, values, answers: extra.raw };
   }
 
-  if (!(await allowIp(LIMITS.contact))) return { status: "error", message: TOO_MANY, values };
+  if (!(await allowIp(LIMITS.contact))) return { status: "error", message: TOO_MANY, values, answers: extra.raw };
   try {
-    await db.contactMessage.create({ data: parsed.data });
+    await db.contactMessage.create({ data: { ...parsed.data, answers: extra.answers } });
   } catch (err) {
     console.error("[contact] failed", err);
-    return { status: "error", message: "We could not send your message just now. Please try again in a moment.", values };
+    return { status: "error", message: "We could not send your message just now. Please try again in a moment.", values, answers: extra.raw };
   }
 
   revalidatePath("/admin", "layout");

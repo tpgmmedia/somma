@@ -35,6 +35,7 @@ export default async function NewEventPage() {
           published: false,
           speakers: [],
           coverImage: null,
+          formFields: [],
         }}
       />
     </>

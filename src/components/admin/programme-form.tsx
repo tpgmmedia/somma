@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { updateProgramme, type ProgrammeFormState } from "@/app/admin/actions";
+import { FormFieldsEditor } from "@/components/admin/form-fields-editor";
+import { parseFields } from "@/lib/form-fields";
 import { CURRENCIES } from "@/lib/money";
 
 type Programme = {
@@ -17,6 +19,7 @@ type Programme = {
   registrationNote: string;
   feeKobo: number;
   currency: string;
+  formFields: unknown;
 };
 
 const input = "w-full rounded-lg border border-line-2 bg-bg px-3 py-2.5 text-[15px] text-fg focus:border-accent focus:outline-none";
@@ -89,6 +92,14 @@ export function ProgrammeForm({ p }: { p: Programme }) {
         <label htmlFor={id("note")} className={label}>Message while registration is closed</label>
         <input id={id("note")} name="registrationNote" defaultValue={p.registrationNote} className={input} required />
         <span className="text-xs text-dim">Shown on the site when registration is closed, e.g. &ldquo;Registration opens February 2027&rdquo;.</span>
+      </div>
+
+      <div className="rounded-2xl border border-line p-5">
+        <FormFieldsEditor
+          name="formFields"
+          initial={parseFields(p.formFields)}
+          intro="Asked on the registration form for this programme, after the standard questions (name, email, phone, country, church, why they want to join)."
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-4 border-t border-line pt-5">

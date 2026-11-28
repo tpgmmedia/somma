@@ -4,6 +4,9 @@ import { seal, unseal } from "@/lib/secret-box";
 
 /** Setting keys. Secret ones are encrypted before they are stored. */
 export const FLW = { publicKey: "flutterwave.publicKey", secretKey: "flutterwave.secretKey", secretHash: "flutterwave.secretHash" } as const;
+/** Extra questions on public forms (JSON, see src/lib/form-fields.ts). */
+export const FORMS = { contact: "forms.contact.fields" } as const;
+
 /** InboxMail (outgoing email). */
 export const MAIL = { apiKey: "inboxmail.apiKey", from: "inboxmail.from", fromName: "inboxmail.fromName" } as const;
 const SECRET = new Set<string>([FLW.secretKey, FLW.secretHash, MAIL.apiKey]);
@@ -70,3 +73,14 @@ export const mailConfig = cache(async (): Promise<MailConfig> => {
     fromName: fromName || process.env.INBOXMAIL_FROM_NAME || "SOMMA",
   };
 });
+
+/** Extra questions on the contact form; none when unset or unreadable. */
+export async function contactFormFields() {
+  const { parseFields } = await import("@/lib/form-fields");
+  try {
+    return parseFields(await readSetting(FORMS.contact));
+  } catch (err) {
+    console.error("[settings] could not read contact form questions", err);
+    return [];
+  }
+}

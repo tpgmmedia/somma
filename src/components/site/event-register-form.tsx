@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { registerForEvent, type EventRegisterState } from "@/app/actions/event-register";
 import { SITE } from "@/lib/content";
+import { ExtraFields } from "@/components/site/extra-fields";
+import type { FormField } from "@/lib/form-fields";
 
 const initial: EventRegisterState = { status: "idle" };
 
-export function EventRegisterForm({ eventId, feeText, paymentsEnabled }: { eventId: string; feeText: string | null; paymentsEnabled: boolean }) {
+export function EventRegisterForm({ eventId, feeText, paymentsEnabled, fields = [] }: { eventId: string; feeText: string | null; paymentsEnabled: boolean; fields?: FormField[] }) {
   const [state, action, pending] = useActionState(registerForEvent, initial);
   const ref = useRef<HTMLDivElement>(null);
   const v = state.values ?? {};
@@ -76,6 +78,7 @@ export function EventRegisterForm({ eventId, feeText, paymentsEnabled }: { event
           {err.church && <span className="field-error" id="e-church-error">{err.church}</span>}
         </div>
       </div>
+      <ExtraFields fields={fields} errors={err} values={state.answers} idPrefix="e" />
       <div className="hp" aria-hidden="true">
         <label htmlFor="e-company">Company</label>
         <input id="e-company" name="company" tabIndex={-1} autoComplete="off" />

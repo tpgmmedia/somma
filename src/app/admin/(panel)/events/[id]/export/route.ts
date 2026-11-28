@@ -1,5 +1,6 @@
 import { checkAdmin, passesTwoStep } from "@/lib/admin";
 import { db } from "@/lib/db";
+import { answerColumns, parseAnswers } from "@/lib/form-fields";
 
 export const dynamic = "force-dynamic";
 
@@ -16,10 +17,16 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const e = await db.event.findUnique({ where: { id }, include: { registrations: { orderBy: { createdAt: "asc" } } } });
   if (!e) return new Response("Not found", { status: 404 });
 
-  const header = ["Registered", "Full name", "Email", "Phone", "Church or ministry", "Status", "Payment", "Amount", "Currency", "Payment reference", "Flutterwave transaction", "Paid at"];
-  const rows = e.registrations.map((r) => [
-    r.createdAt, r.fullName, r.email, r.phone, r.church, r.status, r.paymentStatus, r.amountKobo / 100, r.currency, r.paymentReference, r.paymentTransactionId, r.paidAt,
-  ]);
+  // One column per extra question asked (by its wording at the time).
+  const extra = answerColumns(e.registrations.map((r) => r.answers));
+  const header = ["Registered", "Full name", "Email", "Phone", "Church or ministry", ...extra, "Status", "Payment", "Amount", "Currency", "Payment reference", "Flutterwave transaction", "Paid at"];
+  const rows = e.registrations.map((r) => {
+    const a = parseAnswers(r.answers);
+    return [
+      r.createdAt, r.fullName, r.email, r.phone, r.church, ...extra.map((label) => a.find((x) => x.label === label)?.value ?? ""),
+      r.status, r.paymentStatus, r.amountKobo / 100, r.currency, r.paymentReference, r.paymentTransactionId, r.paidAt,
+    ];
+  });
   const csv = [header, ...rows].map((l) => l.map(cell).join(",")).join("\r\n");
   return new Response(`﻿${csv}`, {
     headers: {

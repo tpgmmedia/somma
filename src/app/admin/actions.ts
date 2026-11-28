@@ -6,6 +6,8 @@ import { requireAdmin } from "@/lib/admin";
 import { MESSAGE_STATUSES, REGISTRATION_STATUSES } from "@/lib/content";
 import { CURRENCIES } from "@/lib/money";
 import { db } from "@/lib/db";
+import { checkFields } from "@/lib/form-fields";
+import { FORMS, writeSetting } from "@/lib/settings";
 
 export async function updateRegistrationStatus(formData: FormData) {
   await requireAdmin();
@@ -51,9 +53,11 @@ export async function updateProgramme(_prev: ProgrammeFormState, formData: FormD
     currency: formData.get("currency"),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message ?? "Please check the fields." };
+  const extra = checkFields(formData.get("formFields") ?? "[]");
+  if (extra.error) return { ok: false, message: extra.error };
 
   const { id, fee, ...rest } = parsed.data;
-  await db.programme.update({ where: { id }, data: { ...rest, feeKobo: fee } });
+  await db.programme.update({ where: { id }, data: { ...rest, feeKobo: fee, formFields: extra.fields } });
   revalidatePath("/", "layout");
   return { ok: true, message: "Saved. The public site now shows these details." };
 }
@@ -64,4 +68,17 @@ export async function updateMessageStatus(formData: FormData) {
   const status = z.enum(MESSAGE_STATUSES).parse(formData.get("status"));
   await db.contactMessage.update({ where: { id }, data: { status } });
   revalidatePath("/admin", "layout");
+}
+
+export type FieldsFormState = { ok: boolean; message: string } | null;
+
+/** Extra questions on the public contact form. */
+export async function saveContactFields(_prev: FieldsFormState, formData: FormData): Promise<FieldsFormState> {
+  const me = await requireAdmin();
+  const extra = checkFields(formData.get("formFields") ?? "[]");
+  if (extra.error) return { ok: false, message: extra.error };
+  await writeSetting(FORMS.contact, JSON.stringify(extra.fields), me.email);
+  revalidatePath("/contact");
+  revalidatePath("/admin/messages");
+  return { ok: true, message: extra.fields.length ? "Saved. The contact form now asks these questions." : "Saved. The contact form asks only the standard questions." };
 }

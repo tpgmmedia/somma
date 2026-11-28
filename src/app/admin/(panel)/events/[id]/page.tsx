@@ -9,6 +9,8 @@ import { db } from "@/lib/db";
 import { TIMEZONES, parseSpeakers, utcToZonedLocal } from "@/lib/events";
 import { formatMoney } from "@/lib/money";
 import { mediaUrl, storageEnabled } from "@/lib/storage";
+import { AnswerList } from "@/components/admin/answer-list";
+import { parseFields } from "@/lib/form-fields";
 
 export const metadata = { title: "Manage event" };
 
@@ -85,6 +87,7 @@ export default async function ManageEventPage({ params, searchParams }: Props) {
           published: e.published,
           speakers: parseSpeakers(e.speakers).map((s) => ({ ...s, photoUrl: mediaUrl(s.photo) })),
           coverImage: mediaUrl(e.coverImage),
+          formFields: parseFields(e.formFields),
         }}
       />
 
@@ -118,6 +121,7 @@ export default async function ManageEventPage({ params, searchParams }: Props) {
                     <div className="font-medium">{r.fullName}</div>
                     <div className="text-muted">{r.email}</div>
                     {r.phone && <div className="text-muted">{r.phone}</div>}
+                    <AnswerList answers={r.answers} />
                   </td>
                   <td className="px-5 py-4 text-muted">{r.church ?? "Not given"}</td>
                   <td className="px-5 py-4">

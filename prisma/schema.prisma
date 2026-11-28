@@ -26,6 +26,7 @@ model Programme {
   feeKobo          Int            @default(0) // registration fee in kobo (1/100 of the currency unit); 0 = free
   currency         String         @default("NGN")
   sortOrder        Int            @default(0)
+  formFields       Json           @default("[]") // extra registration questions (src/lib/form-fields.ts)
   createdAt        DateTime       @default(now())
   updatedAt        DateTime       @updatedAt
   registrations    Registration[]
@@ -41,6 +42,7 @@ model Registration {
   country              String?
   church               String?
   motivation           String?   @db.Text
+  answers              Json      @default("[]") // answers to extra questions: [{ id, label, value }]
   // PENDING | ACCEPTED | WAITLISTED | DECLINED
   status               String    @default("PENDING")
   // NOT_REQUIRED | UNPAID | PAID
@@ -68,6 +70,7 @@ model ContactMessage {
   phone     String?
   subject   String
   message   String   @db.Text
+  answers   Json     @default("[]")
   // NEW | READ | ARCHIVED
   status    String   @default("NEW")
   createdAt DateTime @default(now())
@@ -93,6 +96,7 @@ model Event {
   registrationOpen Boolean             @default(true)
   published        Boolean             @default(false)
   speakers         Json                @default("[]") // [{ name, role }]
+  formFields       Json                @default("[]") // extra registration questions
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
   registrations    EventRegistration[]
@@ -108,6 +112,7 @@ model EventRegistration {
   email                String
   phone                String?
   church               String?
+  answers              Json      @default("[]")
   // CONFIRMED | CANCELLED
   status               String    @default("CONFIRMED")
   // NOT_REQUIRED | UNPAID | PAID

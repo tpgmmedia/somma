@@ -5,6 +5,8 @@
  * fallback if the database is unreachable.
  */
 
+import type { FormField } from "@/lib/form-fields";
+
 export const SITE = {
   short: "SOMMA",
   name: "Special Ops Ministry and Missions Academy",
@@ -30,6 +32,7 @@ export type ProgrammeView = {
   feeKobo: number;
   currency: string;
   sortOrder: number;
+  formFields?: FormField[]; // extra registration questions set in /admin/programmes
 };
 
 export type FaqItem = { q: string; a: string; link?: { href: string; label: string } };

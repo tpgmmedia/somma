@@ -5,6 +5,7 @@ import { adminOrNull } from "@/lib/admin";
 import { PAYMENT_STATUSES, REGISTRATION_STATUSES } from "@/lib/content";
 import { db } from "@/lib/db";
 import { PAYMENT_LABEL, STATUS_LABEL, filtersToQuery, filtersToWhere, readFilters } from "@/lib/registrations";
+import { AnswerList } from "@/components/admin/answer-list";
 
 export const metadata = { title: "Registrations" };
 
@@ -114,6 +115,7 @@ export default async function RegistrationsPage({ searchParams }: Props) {
                         <p className="mt-2 whitespace-pre-line text-muted">{r.motivation}</p>
                       </details>
                     )}
+                    <AnswerList answers={r.answers} />
                   </td>
                   <td className="px-5 py-4 text-fg">{r.programme.name}</td>
                   <td className="px-5 py-4 text-muted">

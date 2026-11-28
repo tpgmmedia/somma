@@ -67,7 +67,7 @@ export default async function RegisterPage({ searchParams }: Props) {
 
           {open.length ? (
             <RegisterForm
-              programmes={open.map(({ slug, name, duration, format, feeKobo, currency }) => ({ slug, name, duration, format, feeKobo, currency }))}
+              programmes={open.map(({ slug, name, duration, format, feeKobo, currency, formFields }) => ({ slug, name, duration, format, feeKobo, currency, formFields: formFields ?? [] }))}
               selected={selected}
               paymentsEnabled={await paymentsEnabled()}
             />

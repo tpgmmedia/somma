@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageHero } from "@/components/site/blocks";
 import { ContactForm } from "@/components/site/contact-form";
 import { SITE } from "@/lib/content";
+import { contactFormFields } from "@/lib/settings";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -48,7 +49,7 @@ export default async function ContactPage({ searchParams }: Props) {
               </Link>
             </div>
           </aside>
-          <ContactForm defaultSubject={topic} />
+          <ContactForm defaultSubject={topic} fields={await contactFormFields()} />
         </div>
       </section>
     </>

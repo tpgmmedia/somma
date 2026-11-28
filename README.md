@@ -75,6 +75,10 @@ What gets sent:
 - **Bulk email** (Admin > Emails): choose a group (a programme's paid or registered people, or an event's attendees), write, send yourself a test, review, send. Everyone gets their own copy. If InboxMail refuses part-way (plan quota or rate limit), the send stops and **Send to the rest** finishes it later without repeating anyone.
 - Every attempt is listed in the sending log. InboxMail's free plan allows 300 emails a month.
 
+### Extra form questions
+
+Add questions without code: **Admin > Programmes** (each programme's registration form), **Admin > Events > an event** (its registration form) and **Admin > Messages > Contact form questions**. Types: short answer, paragraph, email, phone, number, date, link, dropdown, multiple choice, checkboxes and tick-to-agree; each can be required. The site checks answers on the server, shows them under each registration, attendee or message, and adds a column per question to the CSV exports. Answers are stored with the question's wording at the time, so editing or removing a question later keeps old answers readable (`src/lib/form-fields.ts`).
+
 ### Events and flyer storage (Neon)
 
 Event flyers upload to the Neon storage bucket `public-bucket` using the `AWS_*` values already in `.env.local` and are served from `/media/...`. In the admin: **Events > New event**, fill it in, upload the flyer, **Publish**, then **Copy link** to share it. Drafts can be checked with the **Preview** link before publishing.

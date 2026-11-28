@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { saveEvent, type EventFormState } from "@/app/admin/events/actions";
 import { CURRENCIES } from "@/lib/money";
+import { FormFieldsEditor } from "@/components/admin/form-fields-editor";
+import type { FormField } from "@/lib/form-fields";
 
 export type SpeakerRow = { name: string; role: string; photo: string | null; photoUrl: string | null };
 
@@ -24,6 +26,7 @@ export type EventFormValues = {
   published: boolean;
   speakers: SpeakerRow[];
   coverImage: string | null; // display URL
+  formFields: FormField[];
 };
 
 const input = "w-full rounded-lg border border-line-2 bg-bg px-3 py-2.5 text-[15px] text-fg focus:border-accent focus:outline-none";
@@ -160,6 +163,13 @@ export function EventForm({ v, timezones, storage }: { v: EventFormValues; timez
           </div>
         </div>
         <SpeakersEditor initial={v.speakers} storage={storage} />
+        <div className="rounded-2xl border border-line p-5">
+          <FormFieldsEditor
+            name="formFields"
+            initial={v.formFields}
+            intro="Asked on this event's registration form after the standard questions (name, email, phone, church or ministry)."
+          />
+        </div>
         <div className="flex flex-wrap gap-3">
           <label className="flex cursor-pointer items-center gap-3 rounded-full border border-line-2 px-4 py-2">
             <input type="checkbox" name="registrationOpen" defaultChecked={v.registrationOpen} className="size-4 accent-[#d42b2f]" />

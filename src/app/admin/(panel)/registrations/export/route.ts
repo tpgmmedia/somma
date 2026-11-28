@@ -1,6 +1,7 @@
 import { checkAdmin, passesTwoStep } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { filtersToWhere, readFilters } from "@/lib/registrations";
+import { answerColumns, parseAnswers } from "@/lib/form-fields";
 
 export const dynamic = "force-dynamic";
 
@@ -22,11 +23,14 @@ export async function GET(req: Request) {
     include: { programme: { select: { name: true } } },
   });
 
-  const header = ["Submitted", "Programme", "Full name", "Email", "Phone", "Country", "Church or ministry", "Why they want to join", "Status", "Payment", "Amount", "Currency", "Payment reference", "Flutterwave transaction", "Paid at"];
+  // One column per extra question asked (by its wording at the time).
+  const extra = answerColumns(rows.map((r) => r.answers));
+  const header = ["Submitted", "Programme", "Full name", "Email", "Phone", "Country", "Church or ministry", "Why they want to join", ...extra, "Status", "Payment", "Amount", "Currency", "Payment reference", "Flutterwave transaction", "Paid at"];
   const lines = [
     header,
     ...rows.map((r) => [
-      r.createdAt, r.programme.name, r.fullName, r.email, r.phone, r.country, r.church, r.motivation, r.status,
+      r.createdAt, r.programme.name, r.fullName, r.email, r.phone, r.country, r.church, r.motivation,
+      ...extra.map((label) => parseAnswers(r.answers).find((x) => x.label === label)?.value ?? ""), r.status,
       r.paymentStatus, r.amountKobo / 100, r.currency, r.paymentReference, r.paymentTransactionId, r.paidAt,
     ]),
   ];

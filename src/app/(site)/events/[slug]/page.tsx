@@ -9,6 +9,7 @@ import { formatEventDate, getEventBySlug, isPast, parseSpeakers, seatsLeft } fro
 import { paymentsEnabled } from "@/lib/flutterwave";
 import { formatMoney } from "@/lib/money";
 import { mediaUrl } from "@/lib/storage";
+import { parseFields } from "@/lib/form-fields";
 
 export const dynamic = "force-dynamic";
 
@@ -205,7 +206,7 @@ export default async function EventPage({ params, searchParams }: Props) {
           {open ? (
             <div>
               <h2 className="h3" style={{ marginBottom: 28 }}>Register</h2>
-              <EventRegisterForm eventId={e.id} feeText={fee} paymentsEnabled={payments} />
+              <EventRegisterForm eventId={e.id} feeText={fee} paymentsEnabled={payments} fields={parseFields(e.formFields)} />
             </div>
           ) : (
             <div className="success" style={{ borderColor: "var(--line-2)", background: "var(--surface)" }}>

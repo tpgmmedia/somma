@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { DEFAULT_PROGRAMMES, type ProgrammeView } from "@/lib/content";
+import { parseFields } from "@/lib/form-fields";
 
 type Row = Awaited<ReturnType<typeof db.programme.findMany>>[number];
 
@@ -16,6 +17,7 @@ const toView = (p: Row): ProgrammeView => ({
   feeKobo: p.feeKobo,
   currency: p.currency,
   sortOrder: p.sortOrder,
+  formFields: parseFields(p.formFields),
 });
 
 /** Programmes for the public site. Falls back to the brief's defaults so the site never breaks. */

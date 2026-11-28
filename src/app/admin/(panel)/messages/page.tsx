@@ -4,6 +4,9 @@ import { PageTitle, fmtDate } from "@/components/admin/ui";
 import { adminOrNull } from "@/lib/admin";
 import { MESSAGE_STATUSES, type MessageStatus } from "@/lib/content";
 import { db } from "@/lib/db";
+import { AnswerList } from "@/components/admin/answer-list";
+import { ContactFieldsForm } from "@/components/admin/contact-fields-form";
+import { contactFormFields } from "@/lib/settings";
 
 export const metadata = { title: "Messages" };
 
@@ -15,13 +18,14 @@ export default async function MessagesPage({ searchParams }: Props) {
   const sp = await searchParams;
   const view = (MESSAGE_STATUSES as readonly string[]).includes(String(sp.view)) ? (sp.view as MessageStatus) : undefined;
 
-  const [messages, counts] = await Promise.all([
+  const [messages, counts, contactFields] = await Promise.all([
     db.contactMessage.findMany({
       where: view ? { status: view } : { status: { not: "ARCHIVED" } },
       orderBy: { createdAt: "desc" },
       take: 300,
     }),
     db.contactMessage.groupBy({ by: ["status"], _count: { _all: true } }),
+    contactFormFields(),
   ]);
   const count = (s: MessageStatus) => counts.find((c) => c.status === s)?._count._all ?? 0;
 
@@ -34,6 +38,15 @@ export default async function MessagesPage({ searchParams }: Props) {
   return (
     <>
       <PageTitle title="Messages" sub="Sent from the contact page. Reply by email, then mark them read or archive them." />
+
+      <details className="mb-6 rounded-2xl border border-line bg-surface p-5">
+        <summary className="cursor-pointer text-sm font-semibold">
+          Contact form questions{contactFields.length ? ` (${contactFields.length} extra)` : ""}
+        </summary>
+        <div className="mt-5">
+          <ContactFieldsForm initial={contactFields} />
+        </div>
+      </details>
 
       <div className="mb-6 flex flex-wrap gap-2">
         {tabs.map((t) => (
@@ -69,6 +82,7 @@ export default async function MessagesPage({ searchParams }: Props) {
                 <span className="font-mono text-xs text-dim">{fmtDate(m.createdAt)}</span>
               </div>
               <p className="mt-3 whitespace-pre-line text-[15px] text-fg/90">{m.message}</p>
+              <AnswerList answers={m.answers} open />
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                 <a
                   href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject}`)}`}

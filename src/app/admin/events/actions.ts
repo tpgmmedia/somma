@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { TIMEZONES, parseSpeakers, slugify, zonedLocalToUtc, type Speaker } from "@/lib/events";
+import { checkFields } from "@/lib/form-fields";
 import { CURRENCIES } from "@/lib/money";
 import { storageEnabled, uploadImage } from "@/lib/storage";
 
@@ -83,6 +84,8 @@ export async function saveEvent(_prev: EventFormState, fd: FormData): Promise<Ev
   if (endsAt && endsAt <= startsAt) return { ok: false, message: "The end must be after the start." };
   if (d.capacity !== null && d.capacity < 1) return { ok: false, message: "Seats must be at least 1, or leave it empty for no limit." };
   if (d.coverUrl && !/^https:\/\//.test(d.coverUrl)) return { ok: false, message: "The image link must start with https://" };
+  const extra = checkFields(fd.get("formFields") ?? "[]");
+  if (extra.error) return { ok: false, message: extra.error };
 
   const existing = d.id ? await db.event.findUnique({ where: { id: d.id } }) : null;
   if (d.id && !existing) return { ok: false, message: "This event no longer exists." };
@@ -136,6 +139,7 @@ export async function saveEvent(_prev: EventFormState, fd: FormData): Promise<Ev
     registrationOpen: d.registrationOpen,
     published: d.published,
     speakers: parseSpeakers(speakers),
+    formFields: extra.fields,
   };
 
   const saved = existing ? await db.event.update({ where: { id: existing.id }, data }) : await db.event.create({ data });

@@ -5,8 +5,10 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { registerForProgramme, type RegisterState } from "@/app/actions/register";
 import { formatMoney } from "@/lib/money";
 import { SITE } from "@/lib/content";
+import { ExtraFields } from "@/components/site/extra-fields";
+import type { FormField } from "@/lib/form-fields";
 
-type Option = { slug: string; name: string; duration: string; format: string; feeKobo: number; currency: string };
+type Option = { slug: string; name: string; duration: string; format: string; feeKobo: number; currency: string; formFields: FormField[] };
 
 const initial: RegisterState = { status: "idle" };
 
@@ -132,9 +134,11 @@ export function RegisterForm({ programmes, selected, paymentsEnabled }: { progra
         {err.motivation && <span className="field-error" id="motivation-error">{err.motivation}</span>}
       </div>
 
+      {chosen && <ExtraFields key={chosen.slug} fields={chosen.formFields} errors={err} values={state.answers} idPrefix={`r-${chosen.slug}`} />}
+
       <div className="field" {...field("commit")}>
         <label className="check" htmlFor="commit" style={{ textTransform: "none", letterSpacing: 0, font: "inherit" }}>
-          <input type="checkbox" id="commit" name="commit" required aria-describedby={err.commit ? "commit-error" : undefined} />
+          <input type="checkbox" id="commit" name="commit" defaultChecked={v.commit === "on"} required aria-describedby={err.commit ? "commit-error" : undefined} />
           <span>I will take part in every phase of the school: attending classes, taking tests, the practical project and group work.</span>
         </label>
         {err.commit && <span className="field-error" id="commit-error">{err.commit}</span>}
